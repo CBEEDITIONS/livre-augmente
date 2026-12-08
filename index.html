@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Livre augmenté - Cap Bear Editions</title>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <style>
+    html, body { margin: 0; height: 100%; width: 100%; overflow: hidden; font-family: sans-serif; }
+    #contenu { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; }
+    #contenu video, #contenu canvas {
+      position: fixed !important;
+      top: 0 !important; left: 0 !important;
+      width: 100vw !important; height: 100vh !important;
+      object-fit: cover !important;
+    }
+    #bandeau {
+      position: fixed; top: 0; left: 0; right: 0;
+      background: rgba(0,0,0,0.75); color: white; padding: 12px;
+      font-size: 14px; z-index: 999; text-align: center; display: none;
+    }
+    #porte {
+      display: flex; align-items: center; justify-content: center;
+      height: 100vh; text-align: center; padding: 24px; box-sizing: border-box;
+      font-size: 18px; color: #333;
+    }
+  </style>
+</head>
+<body>
+  <div id="bandeau"></div>
+
+  <!-- Affiche tant qu'aucun livre n'a ete identifie par le QR code de couverture -->
+  <div id="porte">
+    Scannez le QR code sur la couverture du livre pour activer la reconnaissance des photos.
+  </div>
+
+  <!-- Camera + reconnaissance, injectees seulement une fois le livre identifie -->
+  <div id="contenu"></div>
+
+  <script>
+    // Adresse publique des videos sur l'hebergement OVH de Cap Bear Editions.
+    const RACINE_VIDEOS = "https://capbeareditions.com/videos/";
+
+    // Registre des livres : chaque code de couverture pointe vers sa propre
+    // banque de photos (targets.mind) et ses videos (numero de photo -> fichier).
+    const LIVRES = {
+      "CBE-TEST": {
+        mind: "livres/CBE-TEST/targets.mind",
+        videos: {
+          1: "test-merou.mp4"   // photo du merou (seule photo branchee pour ce premier test)
+          // 0: "denti.mp4", 2: "corb.mp4", 3: "sar-tambour.mp4"  -> a ajouter plus tard
+        }
+      }
+    };
+
+    const CLE_STOCKAGE = "cbe-livre-augmente-code";
+
+    const params = new URLSearchParams(window.location.search);
+    const codeFourni = params.get("code");
+
+    let codeActif = null;
+    if (codeFourni && LIVRES[codeFourni]) {
+      codeActif = codeFourni;
+      try { localStorage.setItem(CLE_STOCKAGE, codeActif); } catch (e) {}
+    } else {
+      try {
+        const memorise = localStorage.getItem(CLE_STOCKAGE);
+        if (memorise && LIVRES[memorise]) codeActif = memorise;
+      } catch (e) {}
+    }
+
+    if (codeActif) demarrerReconnaissance(LIVRES[codeActif]);
+
+    function demarrerReconnaissance(livre) {
+      document.getElementById("porte").style.display = "none";
+
+      // Le fichier targets.mind de ce test contient 4 photos (index 0 a 3).
+      const NB_PHOTOS = 4;
+      let cibles = "";
+      for (let i = 0; i < NB_PHOTOS; i++) {
+        cibles += `<a-entity mindar-image-target="targetIndex: ${i}"></a-entity>`;
+      }
+
+      document.getElementById("contenu").innerHTML = `
+        <a-scene mindar-image="imageTargetSrc: ${livre.mind};"
+                 color-space="sRGB"
+                 renderer="colorManagement: true, physicallyCorrectLights"
+                 vr-mode-ui="enabled: false"
+                 device-orientation-permission-ui="enabled: false">
+          <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+          ${cibles}
+        </a-scene>
+      `;
+
+      setTimeout(() => {
+        let dejaDeclenche = false; // une seule redirection, meme si la photo tremble
+        document.querySelectorAll("[mindar-image-target]").forEach((el, index) => {
+          el.addEventListener("targetFound", () => {
+            const bandeau = document.getElementById("bandeau");
+            bandeau.style.display = "block";
+
+            const fichier = livre.videos[index];
+            if (!fichier) {
+              bandeau.textContent = "Photo reconnue (n° " + index + ") : pas encore de vidéo associée.";
+              return;
+            }
+
+            const lien = RACINE_VIDEOS + fichier;
+            bandeau.innerHTML = "Photo reconnue : ouverture de la vidéo... " +
+              "<a href=\"" + lien + "\" style=\"color:#9cf;text-decoration:underline;\">ouvrir</a>";
+
+            if (!dejaDeclenche) {
+              dejaDeclenche = true;
+              setTimeout(() => { window.location.href = lien; }, 500);
+            }
+          });
+
+          el.addEventListener("targetLost", () => {
+            document.getElementById("bandeau").style.display = "none";
+          });
+        });
+      }, 0);
+    }
+  </script>
+</body>
+</html>
