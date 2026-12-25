@@ -1,0 +1,16 @@
+<!DOCTYPE html><meta charset="utf-8">
+<script type="module">
+import { Compiler } from "./node_modules/mind-ar/dist/mindar-image.prod.js";
+window.compiler = async (urls) => {
+  const images = await Promise.all(urls.map(u => new Promise((ok, ko) => {
+    const im = new Image(); im.onload = () => ok(im); im.onerror = () => ko(new Error("image illisible : " + u)); im.src = u;
+  })));
+  const c = new Compiler();
+  await c.compileImageTargets(images, (p) => { window.progression = p; });
+  const buf = await c.exportData();
+  let bin = ""; const u8 = new Uint8Array(buf);
+  for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  return btoa(bin);
+};
+window.pret = true;
+</script>

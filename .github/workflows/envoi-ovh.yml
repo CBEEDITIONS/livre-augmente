@@ -1,0 +1,47 @@
+# Copie le contenu du dossier ovh/ du depot vers l'hebergement OVH (capbearedition.com),
+# par SFTP. Sert a deposer les fichiers de reglage (.htaccess) des dossiers du livre.
+# N'efface jamais rien sur l'hebergement. Identifiants lus dans les secrets du depot.
+
+name: Envoi vers OVH
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ovh/**"
+      - ".github/workflows/envoi-ovh.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: envoi-ovh
+  cancel-in-progress: false
+
+jobs:
+  envoi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Installer lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+      - name: Envoyer le dossier ovh/ par SFTP
+        env:
+          SERVEUR: ${{ secrets.SFTP_HOST }}
+          PORT: ${{ secrets.SFTP_PORT }}
+          FTP_LOGIN: ${{ secrets.SFTP_USERNAME }}
+          FTP_MOT_DE_PASSE: ${{ secrets.SFTP_PASSWORD }}
+        run: |
+          if [ -z "$SERVEUR" ] || [ -z "$FTP_LOGIN" ] || [ -z "$FTP_MOT_DE_PASSE" ]; then
+            echo "Secret SFTP_HOST, SFTP_USERNAME ou SFTP_PASSWORD absent du depot." >&2
+            exit 1
+          fi
+          PORT="${PORT:-22}"
+          lftp -u "$FTP_LOGIN","$FTP_MOT_DE_PASSE" "sftp://$SERVEUR:$PORT" <<EOF
+          set sftp:auto-confirm yes
+          set net:max-retries 1
+          set net:timeout 20
+          set net:reconnect-interval-base 5
+          set cmd:fail-exit yes
+          mirror --reverse --only-newer --verbose ovh/ .
+          bye
+          EOF

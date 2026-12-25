@@ -1,0 +1,3 @@
+# Dossier prive : photos sources et fichier de correspondance du livre.
+# Aucun acces par le web ; accessible uniquement par FTP/SFTP.
+Require all denied

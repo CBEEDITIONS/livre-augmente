@@ -58,7 +58,7 @@
 </head>
 <body>
   <div id="bandeau"></div>
-  <div id="version">version 6 (fiche à l'écran)</div>
+  <div id="version">version 7</div>
 
   <!-- Affiche tant qu'aucun livre n'a ete identifie par le QR code de couverture -->
   <div id="porte">
@@ -81,66 +81,12 @@
   </div>
 
   <script>
-    // Adresse publique des videos sur l'hebergement OVH de Cap Bear Editions.
-    const RACINE_VIDEOS = "https://capbearedition.com/videos/";
-
-    // Registre des livres : chaque code de couverture pointe vers sa propre
-    // banque de photos (targets.mind) et ses videos (numero de photo -> fichier).
+    // Registre des livres : le code du QR de couverture designe un dossier de livres/.
+    // Ce dossier contient targets.mind (reconnaissance des photos) et livre.json
+    // (video, titre et fiche de chaque photo). Les deux sont produits automatiquement
+    // a partir du fichier Excel depose sur l'hebergement (voir outils/).
     const LIVRES = {
-      "CBE-TEST": {
-        mind: "livres/CBE-TEST/targets.mind",
-        videos: {
-          0: "v3.mp4",          // photo du denti (seul, argente)
-          1: "test-merou.mp4",  // photo du merou
-          2: "v1.mp4",          // photo du corb (groupe)
-          3: "v2.mp4"           // photo du sar tambour (raye)
-        },
-        // Hauteur de chaque photo quand sa largeur vaut 1 (lu dans targets.mind) :
-        // sert a placer la fiche juste sous la photo.
-        hauteurs: { 0: 1.328, 1: 0.753, 2: 1.328, 3: 1.328 },
-        // Fiches descriptives affichees en realite augmentee.
-        // TEXTES PROVISOIRES, a relire et valider avant publication.
-        fiches: {
-          0: {
-            nom: "Denti",
-            latin: "Dentex dentex",
-            lignes: [
-              "Taille : jusqu'à environ 1 m",
-              "Habitat : fonds rocheux de Méditerranée",
-              "Prédateur aux dents en forme de crocs"
-            ]
-          },
-          1: {
-            nom: "Mérou brun",
-            latin: "Epinephelus marginatus",
-            lignes: [
-              "Taille : peut dépasser 1 m",
-              "Habitat : fonds rocheux, près d'un abri",
-              "Naît femelle, puis devient mâle",
-              "Espèce protégée en France (moratoire)"
-            ]
-          },
-          2: {
-            nom: "Corb",
-            latin: "Sciaena umbra",
-            lignes: [
-              "Taille : souvent 30 à 50 cm",
-              "Habitat : failles rocheuses et herbiers",
-              "Vit en petits groupes",
-              "Espèce protégée en France (moratoire)"
-            ]
-          },
-          3: {
-            nom: "Sar tambour",
-            latin: "Diplodus cervinus",
-            lignes: [
-              "Taille : jusqu'à environ 55 cm",
-              "Habitat : fonds rocheux",
-              "Reconnaissable à ses larges bandes sombres"
-            ]
-          }
-        }
-      }
+      "CBE-TEST": { dossier: "livres/cote-vermeille" }
     };
 
     const CLE_STOCKAGE = "cbe-livre-augmente-code";
@@ -293,12 +239,11 @@
     function demarrerReconnaissance(livre) {
       document.getElementById("porte").style.display = "none";
 
-      // Le fichier targets.mind de ce test contient 4 photos (index 0 a 3).
-      const NB_PHOTOS = 4;
+      const NB_PHOTOS = livre.photos.length;
       let cibles = "";
       for (let i = 0; i < NB_PHOTOS; i++) {
         let contenu = "";
-        if (livre.videos[i]) {
+        if (livre.photos[i].video) {
           // Plan video pose sur la photo (format 16/9), invisible tant que la video n'est pas lancee.
           contenu += `<a-video id="plan-video-${i}" src="#video-lecteur" visible="false"
                                width="1" height="0.5625" position="0 0 0.02"></a-video>`;
@@ -320,10 +265,10 @@
       setTimeout(() => {
         document.querySelectorAll("[mindar-image-target]").forEach((el, index) => {
           el.addEventListener("targetFound", () => {
-            const fichier = livre.videos[index];
-            lienCibleVisible = fichier ? RACINE_VIDEOS + fichier : null;
+            const photo = livre.photos[index] || {};
+            lienCibleVisible = photo.video ? livre.urlVideos + photo.video : null;
             indexCibleVisible = index;
-            ficheCibleVisible = (livre.fiches || {})[index] || null;
+            ficheCibleVisible = photo.titre ? { nom: photo.titre, latin: photo.sous_titre, lignes: photo.lignes } : null;
             if (!videoOuverte) { remplirFiche(ficheCibleVisible); montrerBouton(lienCibleVisible, index); }
           });
 
@@ -341,7 +286,23 @@
 
     // Demarrage, place en fin de script : toutes les constantes et fonctions
     // ci-dessus doivent exister avant de lancer la reconnaissance.
-    if (codeActif) demarrerReconnaissance(LIVRES[codeActif]);
+    if (codeActif) {
+      const dossier = LIVRES[codeActif].dossier;
+      fetch(dossier + "/livre.json", { cache: "no-store" })
+        .then((r) => { if (!r.ok) throw new Error("livre.json : " + r.status); return r.json(); })
+        .then((donnees) => {
+          demarrerReconnaissance({
+            mind: dossier + "/targets.mind?v=" + encodeURIComponent(donnees.version || ""),
+            urlVideos: donnees.url_videos,
+            photos: donnees.photos || []
+          });
+        })
+        .catch((e) => {
+          document.getElementById("porte").textContent =
+            "Le livre n'a pas pu être chargé. Vérifiez la connexion puis rechargez la page.";
+          console.error(e);
+        });
+    }
   </script>
 </body>
 </html>

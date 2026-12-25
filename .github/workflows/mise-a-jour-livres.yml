@@ -1,0 +1,89 @@
+# Met a jour les livres augmentes a partir de ce qui est depose sur l'hebergement OVH.
+# Pour chaque livre de outils/livres.json : recupere les photos et correspondance.xlsx
+# dans le dossier prive du livre, verifie le fichier, recalcule la reconnaissance des
+# photos (targets.mind) et publie livres/<livre>/. Ne fait rien si rien n'a change.
+# En cas d'erreur dans le fichier Excel, l'ancienne version reste en ligne.
+
+name: Mise a jour des livres
+
+on:
+  workflow_dispatch:            # bouton "Run workflow" dans l'onglet Actions
+  schedule:
+    - cron: "17 2 * * *"        # chaque nuit, vers 3 h 17 (heure d'hiver) ou 4 h 17 (heure d'ete)
+  workflow_run:                 # apres un envoi de reglages vers OVH
+    workflows: ["Envoi vers OVH"]
+    types: [completed]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mise-a-jour-livres
+  cancel-in-progress: false
+
+jobs:
+  mise-a-jour:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Installer les outils
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          pip install --quiet openpyxl playwright
+          cd outils && npm ci --ignore-scripts --no-audit --no-fund
+      - name: Recuperer les photos et les fichiers de correspondance
+        env:
+          SERVEUR: ${{ secrets.SFTP_HOST }}
+          PORT: ${{ secrets.SFTP_PORT }}
+          FTP_LOGIN: ${{ secrets.SFTP_USERNAME }}
+          FTP_MOT_DE_PASSE: ${{ secrets.SFTP_PASSWORD }}
+        run: |
+          PORT="${PORT:-22}"
+          mkdir -p "$RUNNER_TEMP/source"
+          python3 -c "import json; [print(n, v['dossier_photos'], v['dossier_videos']) for n, v in json.load(open('outils/livres.json')).items()]" > "$RUNNER_TEMP/livres.txt"
+          while read -r LIVRE PHOTOS VIDEOS; do
+            echo "Recuperation du livre $LIVRE"
+            {
+              echo "set sftp:auto-confirm yes"
+              echo "set net:max-retries 1"
+              echo "set net:timeout 20"
+              echo "set cmd:fail-exit yes"
+              echo "mirror --verbose $PHOTOS $RUNNER_TEMP/source/$LIVRE"
+              echo "cls -1 $VIDEOS > $RUNNER_TEMP/source/$LIVRE.videos.txt"
+              echo "bye"
+            } > "$RUNNER_TEMP/commandes.lftp"
+            lftp -u "$FTP_LOGIN","$FTP_MOT_DE_PASSE" -e "source $RUNNER_TEMP/commandes.lftp" "sftp://$SERVEUR:$PORT" < /dev/null
+          done < "$RUNNER_TEMP/livres.txt"
+      - name: Construire les livres
+        run: |
+          ECHEC=0
+          while read -r LIVRE PHOTOS VIDEOS; do
+            python3 outils/construire_livre.py "$LIVRE" "$RUNNER_TEMP/source/$LIVRE" "$RUNNER_TEMP/source/$LIVRE.videos.txt" < /dev/null || ECHEC=1
+          done < "$RUNNER_TEMP/livres.txt"
+          echo "ECHEC=$ECHEC" >> "$GITHUB_ENV"
+      - name: Publier les changements
+        run: |
+          git add livres
+          if git diff --cached --quiet; then
+            echo "Aucun changement a publier."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Mise a jour automatique des livres depuis l'hebergement"
+            git push
+          fi
+      - name: Signaler les erreurs
+        if: env.ECHEC == '1'
+        run: |
+          echo "Au moins un livre n'a pas pu etre mis a jour : voir le resume de la tache." >&2
+          exit 1

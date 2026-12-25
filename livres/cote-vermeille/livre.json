@@ -1,0 +1,48 @@
+{
+  "version": "c2f4cd7cc97c",
+  "url_videos": "https://capbearedition.com/cote-vermeille-videos/",
+  "photos": [
+    {
+      "video": "test-merou.mp4",
+      "titre": "Mérou brun",
+      "sous_titre": "Epinephelus marginatus",
+      "lignes": [
+        "Taille : peut dépasser 1 m",
+        "Habitat : fonds rocheux, près d'un abri",
+        "Naît femelle, puis devient mâle",
+        "Espèce protégée en France (moratoire)"
+      ]
+    },
+    {
+      "video": "v1.mp4",
+      "titre": "Corb",
+      "sous_titre": "Sciaena umbra",
+      "lignes": [
+        "Taille : souvent 30 à 50 cm",
+        "Habitat : failles rocheuses et herbiers",
+        "Vit en petits groupes",
+        "Espèce protégée en France (moratoire)"
+      ]
+    },
+    {
+      "video": "v2.mp4",
+      "titre": "Sar tambour",
+      "sous_titre": "Diplodus cervinus",
+      "lignes": [
+        "Taille : jusqu'à environ 55 cm",
+        "Habitat : fonds rocheux",
+        "Reconnaissable à ses larges bandes sombres"
+      ]
+    },
+    {
+      "video": "v3.mp4",
+      "titre": "Denti",
+      "sous_titre": "Dentex dentex",
+      "lignes": [
+        "Taille : jusqu'à environ 1 m",
+        "Habitat : fonds rocheux de Méditerranée",
+        "Prédateur aux dents en forme de crocs"
+      ]
+    }
+  ]
+}
