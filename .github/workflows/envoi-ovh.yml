@@ -1,5 +1,7 @@
 # Copie le contenu du dossier ovh/ du depot vers l'hebergement OVH (capbearedition.com),
 # par SFTP. Sert a deposer les fichiers de reglage (.htaccess) des dossiers du livre.
+# Les photos, les videos et correspondance.xlsx ne sont pas dans ce depot : ils sont
+# deposes directement sur l'hebergement, par FTP.
 # N'efface jamais rien sur l'hebergement. Identifiants lus dans les secrets du depot.
 
 name: Envoi vers OVH
@@ -43,5 +45,6 @@ jobs:
           set net:reconnect-interval-base 5
           set cmd:fail-exit yes
           mirror --reverse --only-newer --verbose ovh/ .
+          rm -f LISEZMOI.txt
           bye
           EOF
