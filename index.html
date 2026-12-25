@@ -58,7 +58,7 @@
 </head>
 <body>
   <div id="bandeau"></div>
-  <div id="version">version 7</div>
+  <div id="version">version 8</div>
 
   <!-- Affiche tant qu'aucun livre n'a ete identifie par le QR code de couverture -->
   <div id="porte">
@@ -76,7 +76,7 @@
 
   <!-- Lecteur video, place hors de #contenu pour ne pas subir les regles de la camera -->
   <div id="lecteur">
-    <video id="video-lecteur" controls playsinline webkit-playsinline preload="auto" crossorigin="anonymous"></video>
+    <video id="video-lecteur" controls playsinline webkit-playsinline preload="auto"></video>
     <button id="retour" type="button">← Scanner une autre photo</button>
   </div>
 
@@ -119,77 +119,28 @@
       return scene && scene.systems ? scene.systems["mindar-image-system"] : null;
     }
 
-    // --- Lancement de la video ---
-    // Phase 1 : la video joue quelques secondes sur la photo, en realite augmentee.
-    // Phase 2 : elle passe en plein ecran et continue sans coupure (c'est le meme lecteur).
-    const DUREE_AR_MS = 3000;
-    let minuterieAR = null;
-    let phaseAR = false;
-    let planVideoActif = null;
-
+    // --- Lancement de la video : directement dans le lecteur plein ecran ---
     function lecteur() { return document.getElementById("video-lecteur"); }
 
-    function lancerVideo(lien, index) {
+    function lancerVideo(lien) {
       videoOuverte = true;
       document.getElementById("bandeau").style.display = "none";
+      try { const ar = systemeAR(); if (ar) ar.pause(true); } catch (e) {}
       const v = lecteur();
-      const plan = document.getElementById("plan-video-" + index);
-
-      // Sans plan AR pour cette photo : plein ecran directement.
-      if (!plan) { v.src = lien; v.play().catch(() => {}); passerEnPleinEcran(); return; }
-
-      phaseAR = true;
-      planVideoActif = plan;
-
-      // Si la video ne peut pas servir de texture (serveur sans autorisation CORS)
-      // ou ne demarre pas assez vite, on bascule en plein ecran classique.
-      const secours = () => {
-        if (!phaseAR) return;
-        v.removeAttribute("crossorigin");
-        v.src = lien;
-        v.play().catch(() => {});
-        passerEnPleinEcran();
-      };
-      v.onerror = secours;
-      clearTimeout(minuterieAR);
-      minuterieAR = setTimeout(secours, 4000);
-
-      v.onplaying = () => {
-        v.onplaying = null;
-        if (!phaseAR) return;
-        plan.setAttribute("visible", "true");
-        clearTimeout(minuterieAR);
-        minuterieAR = setTimeout(passerEnPleinEcran, DUREE_AR_MS);
-      };
-
-      v.setAttribute("crossorigin", "anonymous");
       v.src = lien;
+      document.getElementById("lecteur").style.display = "flex";
       v.play().catch(() => {}); // lance par l'appui sur le bouton : le son est autorise
     }
 
-    function passerEnPleinEcran() {
-      clearTimeout(minuterieAR);
-      phaseAR = false;
-      const v = lecteur();
-      v.onerror = null; v.onplaying = null;
-      if (planVideoActif) { planVideoActif.setAttribute("visible", "false"); planVideoActif = null; }
-      try { const ar = systemeAR(); if (ar) ar.pause(true); } catch (e) {}
-      document.getElementById("lecteur").style.display = "flex";
-    }
-
     function fermerVideo() {
-      clearTimeout(minuterieAR);
-      phaseAR = false;
       const v = lecteur();
-      v.onerror = null; v.onplaying = null;
       v.pause();
       v.removeAttribute("src");
       v.load();
-      if (planVideoActif) { planVideoActif.setAttribute("visible", "false"); planVideoActif = null; }
       document.getElementById("lecteur").style.display = "none";
       videoOuverte = false;
       try { const ar = systemeAR(); if (ar) ar.unpause(); } catch (e) {}
-      // Si la photo est toujours dans le champ, on repropose sa video.
+      // Si la photo est toujours dans le champ, on repropose sa fiche et sa video.
       if (indexCibleVisible !== null) { remplirFiche(ficheCibleVisible); montrerBouton(lienCibleVisible, indexCibleVisible); }
     }
 
@@ -243,11 +194,6 @@
       let cibles = "";
       for (let i = 0; i < NB_PHOTOS; i++) {
         let contenu = "";
-        if (livre.photos[i].video) {
-          // Plan video pose sur la photo (format 16/9), invisible tant que la video n'est pas lancee.
-          contenu += `<a-video id="plan-video-${i}" src="#video-lecteur" visible="false"
-                               width="1" height="0.5625" position="0 0 0.02"></a-video>`;
-        }
         cibles += `<a-entity mindar-image-target="targetIndex: ${i}">${contenu}</a-entity>`;
       }
 
@@ -276,8 +222,6 @@
             lienCibleVisible = null;
             ficheCibleVisible = null;
             indexCibleVisible = null;
-            // Photo perdue pendant la phase AR : on passe tout de suite en plein ecran.
-            if (phaseAR && lecteur().currentTime > 0) passerEnPleinEcran();
             cacherBouton(2500); // laisse le temps d'appuyer si la photo sort brievement du champ
           });
         });
