@@ -25,6 +25,16 @@
       height: 100vh; text-align: center; padding: 24px; box-sizing: border-box;
       font-size: 18px; color: #333;
     }
+    /* Lecteur plein ecran : la video s'ouvre ici, sans quitter la page du scanner */
+    #lecteur {
+      position: fixed; inset: 0; background: #000; z-index: 2000;
+      display: none; flex-direction: column;
+    }
+    #lecteur video { flex: 1; width: 100%; min-height: 0; object-fit: contain; background: #000; }
+    #retour {
+      margin: 12px; padding: 16px; font-size: 18px; border: 0; border-radius: 10px;
+      background: #fff; color: #000; font-weight: bold;
+    }
   </style>
 </head>
 <body>
@@ -37,6 +47,12 @@
 
   <!-- Camera + reconnaissance, injectees seulement une fois le livre identifie -->
   <div id="contenu"></div>
+
+  <!-- Lecteur video, place hors de #contenu pour ne pas subir les regles de la camera -->
+  <div id="lecteur">
+    <video id="video-lecteur" controls playsinline webkit-playsinline preload="auto"></video>
+    <button id="retour" type="button">← Scanner une autre photo</button>
+  </div>
 
   <script>
     // Adresse publique des videos sur l'hebergement OVH de Cap Bear Editions.
@@ -74,10 +90,42 @@
 
     if (codeActif) demarrerReconnaissance(LIVRES[codeActif]);
 
-    // Au retour depuis une video (bouton Retour du telephone), le navigateur peut
-    // restaurer la page telle quelle, avec la redirection deja consommee : on la
-    // recharge pour pouvoir scanner la photo suivante.
+    // Si la page est restauree depuis le cache du navigateur (bouton Retour),
+    // on la recharge pour repartir d'un scanner propre.
     window.addEventListener("pageshow", (e) => { if (e.persisted) window.location.reload(); });
+
+    let videoOuverte = false;
+    let ignorerJusqua = 0; // court delai apres fermeture, pour ne pas rouvrir aussitot la meme video
+
+    function systemeAR() {
+      const scene = document.querySelector("a-scene");
+      return scene && scene.systems ? scene.systems["mindar-image-system"] : null;
+    }
+
+    function ouvrirVideo(lien) {
+      videoOuverte = true;
+      document.getElementById("bandeau").style.display = "none";
+      try { const ar = systemeAR(); if (ar) ar.pause(true); } catch (e) {}
+
+      const v = document.getElementById("video-lecteur");
+      v.src = lien;
+      document.getElementById("lecteur").style.display = "flex";
+      // Lecture automatique si le telephone l'autorise ; sinon, le bouton lecture reste disponible.
+      v.play().catch(() => {});
+    }
+
+    function fermerVideo() {
+      const v = document.getElementById("video-lecteur");
+      v.pause();
+      v.removeAttribute("src");
+      v.load();
+      document.getElementById("lecteur").style.display = "none";
+      ignorerJusqua = Date.now() + 2500;
+      videoOuverte = false;
+      try { const ar = systemeAR(); if (ar) ar.unpause(); } catch (e) {}
+    }
+
+    document.getElementById("retour").addEventListener("click", fermerVideo);
 
     function demarrerReconnaissance(livre) {
       document.getElementById("porte").style.display = "none";
@@ -101,9 +149,9 @@
       `;
 
       setTimeout(() => {
-        let dejaDeclenche = false; // une seule redirection, meme si la photo tremble
         document.querySelectorAll("[mindar-image-target]").forEach((el, index) => {
           el.addEventListener("targetFound", () => {
+            if (videoOuverte || Date.now() < ignorerJusqua) return;
             const bandeau = document.getElementById("bandeau");
             bandeau.style.display = "block";
 
@@ -113,14 +161,8 @@
               return;
             }
 
-            const lien = RACINE_VIDEOS + fichier;
-            bandeau.innerHTML = "Photo reconnue : ouverture de la vidéo... " +
-              "<a href=\"" + lien + "\" style=\"color:#9cf;text-decoration:underline;\">ouvrir</a>";
-
-            if (!dejaDeclenche) {
-              dejaDeclenche = true;
-              setTimeout(() => { window.location.href = lien; }, 500);
-            }
+            bandeau.textContent = "Photo reconnue : ouverture de la vidéo...";
+            ouvrirVideo(RACINE_VIDEOS + fichier);
           });
 
           el.addEventListener("targetLost", () => {
