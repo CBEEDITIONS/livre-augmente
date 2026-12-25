@@ -1,0 +1,5 @@
+# Autorise la page du livre augmente (hebergee sur un autre domaine) a utiliser
+# ces videos comme image en realite augmentee. Ne concerne que ce dossier.
+<IfModule mod_headers.c>
+  Header set Access-Control-Allow-Origin "*"
+</IfModule>
