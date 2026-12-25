@@ -35,10 +35,15 @@
       margin: 12px; padding: 16px; font-size: 18px; border: 0; border-radius: 10px;
       background: #fff; color: #000; font-weight: bold;
     }
+    #version {
+      position: fixed; right: 6px; bottom: 6px; z-index: 1500;
+      font-size: 11px; color: #fff; background: rgba(0,0,0,0.5); padding: 2px 6px; border-radius: 4px;
+    }
   </style>
 </head>
 <body>
   <div id="bandeau"></div>
+  <div id="version">version 2 (lecteur intégré)</div>
 
   <!-- Affiche tant qu'aucun livre n'a ete identifie par le QR code de couverture -->
   <div id="porte">
