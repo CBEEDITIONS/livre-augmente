@@ -1,16 +1,36 @@
 <!DOCTYPE html><meta charset="utf-8">
+<!-- Page chargee par outils/construire_livre.py dans un navigateur sans ecran :
+     elle calcule le fichier targets.mind avec le compilateur MindAR. -->
 <script type="module">
 import { Compiler } from "./node_modules/mind-ar/dist/mindar-image.prod.js";
-window.compiler = async (urls) => {
-  const images = await Promise.all(urls.map(u => new Promise((ok, ko) => {
-    const im = new Image(); im.onload = () => ok(im); im.onerror = () => ko(new Error("image illisible : " + u)); im.src = u;
-  })));
-  const c = new Compiler();
-  await c.compileImageTargets(images, (p) => { window.progression = p; });
-  const buf = await c.exportData();
-  let bin = ""; const u8 = new Uint8Array(buf);
-  for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
-  return btoa(bin);
+
+window.progression = 0; window.fini = false; window.erreur = null; window.resultat = null;
+
+window.infoWebGL = () => {
+  const gl = document.createElement("canvas").getContext("webgl2") || document.createElement("canvas").getContext("webgl");
+  if (!gl) return "indisponible";
+  const ext = gl.getExtension("WEBGL_debug_renderer_info");
+  return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : "disponible";
+};
+
+window.lancer = async (urls) => {
+  try {
+    const images = await Promise.all(urls.map((u) => new Promise((ok, ko) => {
+      const im = new Image();
+      im.onload = () => ok(im);
+      im.onerror = () => ko(new Error("image illisible : " + u));
+      im.src = u;
+    })));
+    const c = new Compiler();
+    await c.compileImageTargets(images, (p) => { window.progression = p; });
+    const u8 = new Uint8Array(await c.exportData());
+    let bin = "";
+    for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+    window.resultat = btoa(bin);
+    window.fini = true;
+  } catch (e) {
+    window.erreur = String(e && e.message ? e.message : e);
+  }
 };
 window.pret = true;
 </script>

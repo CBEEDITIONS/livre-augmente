@@ -133,20 +133,38 @@ def compiler(photos, source, sortie):
     time.sleep(1.5)
     try:
         with sync_playwright() as p:
-            nav = p.chromium.launch(
-                channel="chrome",
-                args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
-            )
+            # Navigateur fourni par Playwright (playwright install chromium), avec un
+            # rendu WebGL logiciel : meme comportement sur toutes les machines.
+            nav = p.chromium.launch(args=[
+                "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
+                "--ignore-gpu-blocklist", "--enable-webgl",
+            ])
             page = nav.new_page()
-            page.on("pageerror", lambda e: print("Erreur dans la page de compilation :", e))
+            page.on("pageerror", lambda e: print("Erreur dans la page de compilation :", e, flush=True))
             page.goto("http://127.0.0.1:8770/compiler.html")
             page.wait_for_function("window.pret === true", timeout=60000)
-            page.set_default_timeout(45 * 60 * 1000)
+            print("Rendu WebGL :", page.evaluate("window.infoWebGL()"), flush=True)
             debut = time.time()
-            donnees = page.evaluate("(urls) => window.compiler(urls)", ["_source/" + n for n in photos])
+            limite = 300 + 240 * len(photos)  # secondes
+            page.evaluate("(urls) => { window.lancer(urls); }", ["_source/" + n for n in photos])
+            dernier = -1
+            while True:
+                etat = page.evaluate("({fini: window.fini, erreur: window.erreur, progression: window.progression})")
+                if etat["erreur"]:
+                    raise RuntimeError("Compilation impossible : " + etat["erreur"])
+                if etat["fini"]:
+                    break
+                if time.time() - debut > limite:
+                    raise RuntimeError(f"Compilation trop longue (plus de {limite} s), abandon.")
+                avancement = int(etat["progression"] or 0)
+                if avancement != dernier:
+                    print(f"  compilation : {avancement} %", flush=True)
+                    dernier = avancement
+                time.sleep(5)
+            donnees = page.evaluate("window.resultat")
             with open(sortie, "wb") as f:
                 f.write(base64.b64decode(donnees))
-            print(f"Fichier de reconnaissance calcule en {round(time.time() - debut)} s pour {len(photos)} photo(s).")
+            print(f"Fichier de reconnaissance calcule en {round(time.time() - debut)} s pour {len(photos)} photo(s).", flush=True)
             nav.close()
     finally:
         serveur.terminate()
