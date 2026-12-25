@@ -15,8 +15,8 @@ on:
 
 env:
   # Dossier de destination, relatif au "Repertoire cible" de l'utilisateur FTP dedie.
-  # Si ce repertoire cible est la racine de l'hebergement : www/videos
-  DOSSIER_DISTANT: www/videos
+  # L utilisateur dedie arrive directement dans le dossier du site WordPress : videos/ y est cree.
+  DOSSIER_DISTANT: videos
 
 # Un nouvel envoi annule celui qui serait encore en cours.
 concurrency:
