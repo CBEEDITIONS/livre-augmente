@@ -26,7 +26,7 @@ OUTILS = os.path.join(RACINE, "outils")
 FEUILLE = "Photos et videos"
 COLONNES_OBLIGATOIRES = ["photo", "video", "titre"]
 NOM_VALIDE = re.compile(r"^[a-z0-9][a-z0-9._-]*\.[a-z0-9]+$")
-VERSION_FORMAT = "1"  # a changer pour forcer une reconstruction de tous les livres
+VERSION_FORMAT = "2"  # a changer pour forcer une reconstruction de tous les livres
 
 
 def resume(texte):

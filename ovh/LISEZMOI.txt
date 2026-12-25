@@ -1,0 +1,3 @@
+Ce dossier ne contient que les fichiers de reglage (.htaccess) des dossiers du livre
+sur l'hebergement. Les photos, les videos et le fichier correspondance.xlsx ne sont
+pas dans ce depot : ils sont deposes directement sur l'hebergement, par FTP.
