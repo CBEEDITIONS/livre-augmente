@@ -18,9 +18,15 @@ env:
   # Si ce repertoire cible est la racine de l'hebergement : www/videos
   DOSSIER_DISTANT: www/videos
 
+# Un nouvel envoi annule celui qui serait encore en cours.
+concurrency:
+  group: envoi-videos-ovh
+  cancel-in-progress: true
+
 jobs:
   envoi:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Recuperer le depot
         uses: actions/checkout@v4
@@ -28,7 +34,24 @@ jobs:
       - name: Installer lftp
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
 
+      - name: Tester l'acces au serveur
+        env:
+          SERVEUR: ${{ secrets.SFTP_HOST }}
+          PORT: ${{ secrets.SFTP_PORT }}
+        run: |
+          PORT="${PORT:-22}"
+          echo "Test de connexion au port $PORT du serveur..."
+          if timeout 15 bash -c "exec 3<>/dev/tcp/$SERVEUR/$PORT"; then
+            echo "Le serveur repond sur ce port."
+          else
+            echo "Impossible de joindre le serveur sur ce port (serveur, port ou pare-feu OVH)." >&2
+            exit 1
+          fi
+          timeout 10 bash -c "head -c 40 < /dev/tcp/$SERVEUR/$PORT" || true
+          echo
+
       - name: Envoyer les videos par SFTP
+        timeout-minutes: 5
         env:
           SERVEUR: ${{ secrets.SFTP_HOST }}
           PORT: ${{ secrets.SFTP_PORT }}
@@ -42,8 +65,10 @@ jobs:
           PORT="${PORT:-22}"
           lftp -u "$FTP_LOGIN","$FTP_MOT_DE_PASSE" "sftp://$SERVEUR:$PORT" <<EOF
           set sftp:auto-confirm yes
-          set net:max-retries 2
-          set net:timeout 30
+          set net:max-retries 1
+          set net:timeout 20
+          set net:reconnect-interval-base 5
+          set cmd:fail-exit yes
           mkdir -p -f $DOSSIER_DISTANT
           mirror --reverse --only-newer --verbose videos/ $DOSSIER_DISTANT
           bye
