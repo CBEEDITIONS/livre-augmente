@@ -50,7 +50,7 @@
 </head>
 <body>
   <div id="bandeau"></div>
-  <div id="version">version 3 (fiche en réalité augmentée)</div>
+  <div id="version">version 4 (fiche en réalité augmentée)</div>
 
   <!-- Affiche tant qu'aucun livre n'a ete identifie par le QR code de couverture -->
   <div id="porte">
@@ -150,8 +150,6 @@
         if (memorise && LIVRES[memorise]) codeActif = memorise;
       } catch (e) {}
     }
-
-    if (codeActif) demarrerReconnaissance(LIVRES[codeActif]);
 
     // Si la page est restauree depuis le cache du navigateur (bouton Retour),
     // on la recharge pour repartir d'un scanner propre.
@@ -314,6 +312,10 @@
         });
       }, 0);
     }
+
+    // Demarrage, place en fin de script : toutes les constantes et fonctions
+    // ci-dessus doivent exister avant de lancer la reconnaissance.
+    if (codeActif) demarrerReconnaissance(LIVRES[codeActif]);
   </script>
 </body>
 </html>
