@@ -1,7 +1,7 @@
 # Envoie le contenu du dossier videos/ du depot vers l'hebergement OVH
 # (capbearedition.com) par SFTP, a chaque fois qu'une video est ajoutee ou modifiee.
-# Le login et le mot de passe ne sont jamais ecrits ici : ils sont lus dans les
-# secrets du depot (Settings > Secrets and variables > Actions).
+# Serveur, port, login et mot de passe ne sont jamais ecrits ici : ils sont lus dans
+# les secrets SFTP_HOST, SFTP_PORT, SFTP_USERNAME et SFTP_PASSWORD du depot.
 
 name: Envoi des videos sur OVH
 
@@ -10,10 +10,10 @@ on:
     branches: [main]
     paths:
       - "videos/**"
+      - ".github/workflows/envoi-videos-ovh.yml"
   workflow_dispatch: # permet aussi de lancer l'envoi a la main depuis l'onglet Actions
 
 env:
-  SERVEUR: ftp.cluster113.hosting.ovh.net
   # Dossier de destination, relatif au "Repertoire cible" de l'utilisateur FTP dedie.
   # Si ce repertoire cible est la racine de l'hebergement : www/videos
   DOSSIER_DISTANT: www/videos
@@ -30,14 +30,17 @@ jobs:
 
       - name: Envoyer les videos par SFTP
         env:
-          FTP_LOGIN: ${{ secrets.FTP_USERNAME }}
-          FTP_MOT_DE_PASSE: ${{ secrets.FTP_PASSWORD }}
+          SERVEUR: ${{ secrets.SFTP_HOST }}
+          PORT: ${{ secrets.SFTP_PORT }}
+          FTP_LOGIN: ${{ secrets.SFTP_USERNAME }}
+          FTP_MOT_DE_PASSE: ${{ secrets.SFTP_PASSWORD }}
         run: |
-          if [ -z "$FTP_LOGIN" ] || [ -z "$FTP_MOT_DE_PASSE" ]; then
-            echo "Secrets FTP_USERNAME ou FTP_PASSWORD absents du depot." >&2
+          if [ -z "$SERVEUR" ] || [ -z "$FTP_LOGIN" ] || [ -z "$FTP_MOT_DE_PASSE" ]; then
+            echo "Secret SFTP_HOST, SFTP_USERNAME ou SFTP_PASSWORD absent du depot." >&2
             exit 1
           fi
-          lftp -u "$FTP_LOGIN","$FTP_MOT_DE_PASSE" "sftp://$SERVEUR:22" <<EOF
+          PORT="${PORT:-22}"
+          lftp -u "$FTP_LOGIN","$FTP_MOT_DE_PASSE" "sftp://$SERVEUR:$PORT" <<EOF
           set sftp:auto-confirm yes
           set net:max-retries 2
           set net:timeout 30
