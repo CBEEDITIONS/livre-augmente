@@ -35,13 +35,21 @@
       margin: 12px; padding: 16px; font-size: 18px; border: 0; border-radius: 10px;
       background: #fff; color: #000; font-weight: bold;
     }
-    #voir-video {
-      position: fixed; left: 16px; right: 16px; bottom: 28px; z-index: 1600;
-      padding: 16px; font-size: 18px; font-weight: bold; border: 0; border-radius: 12px;
-      background: #ffffff; color: #0a3d62; box-shadow: 0 4px 14px rgba(0,0,0,0.4);
-      display: none;
+    /* Panneau affiche en bas de l'ecran quand une photo est reconnue : fiche + bouton video */
+    #panneau {
+      position: fixed; left: 12px; right: 12px; bottom: 24px; z-index: 1600;
+      background: rgba(8, 40, 66, 0.94); color: #fff; border-radius: 14px;
+      padding: 14px 16px 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.45);
+      display: none; max-height: 60vh; overflow-y: auto;
     }
-    #fiches { display: none; }
+    #panneau h2 { margin: 0; font-size: 22px; }
+    #panneau .latin { margin: 2px 0 0; font-style: italic; color: #9fd4ff; font-size: 15px; }
+    #panneau ul { margin: 10px 0 0; padding-left: 20px; font-size: 15px; line-height: 1.45; }
+    #voir-video {
+      display: block; width: 100%; margin-top: 14px; padding: 14px;
+      font-size: 18px; font-weight: bold; border: 0; border-radius: 10px;
+      background: #ffffff; color: #0a3d62;
+    }
     #version {
       position: fixed; right: 6px; bottom: 6px; z-index: 1500;
       font-size: 11px; color: #fff; background: rgba(0,0,0,0.5); padding: 2px 6px; border-radius: 4px;
@@ -50,7 +58,7 @@
 </head>
 <body>
   <div id="bandeau"></div>
-  <div id="version">version 5 (vidéo en réalité augmentée)</div>
+  <div id="version">version 6 (fiche à l'écran)</div>
 
   <!-- Affiche tant qu'aucun livre n'a ete identifie par le QR code de couverture -->
   <div id="porte">
@@ -60,11 +68,11 @@
   <!-- Camera + reconnaissance, injectees seulement une fois le livre identifie -->
   <div id="contenu"></div>
 
-  <!-- Bouton affiche quand une photo est reconnue : lance la video de cette photo -->
-  <button id="voir-video" type="button">▶ Voir la vidéo</button>
-
-  <!-- Images des fiches descriptives, dessinees par le script puis plaquees en realite augmentee -->
-  <div id="fiches"></div>
+  <!-- Panneau affiche quand une photo est reconnue : fiche du poisson et bouton video -->
+  <div id="panneau">
+    <div id="fiche-texte"></div>
+    <button id="voir-video" type="button">▶ Voir la vidéo</button>
+  </div>
 
   <!-- Lecteur video, place hors de #contenu pour ne pas subir les regles de la camera -->
   <div id="lecteur">
@@ -158,6 +166,7 @@
     let videoOuverte = false;
     let lienCibleVisible = null; // video de la photo actuellement dans le champ, s'il y en a une
     let indexCibleVisible = null;
+    let ficheCibleVisible = null;
 
     function systemeAR() {
       const scene = document.querySelector("a-scene");
@@ -235,52 +244,23 @@
       videoOuverte = false;
       try { const ar = systemeAR(); if (ar) ar.unpause(); } catch (e) {}
       // Si la photo est toujours dans le champ, on repropose sa video.
-      if (lienCibleVisible) montrerBouton(lienCibleVisible, indexCibleVisible);
+      if (indexCibleVisible !== null) { remplirFiche(ficheCibleVisible); montrerBouton(lienCibleVisible, indexCibleVisible); }
     }
 
     document.getElementById("retour").addEventListener("click", fermerVideo);
 
-    // --- Fiche descriptive : dessinee dans une image, puis affichee sous la photo en AR ---
-    const FICHE_L = 1024, FICHE_H = 600; // taille de l'image de la fiche (pixels)
-
-    function dessinerFiche(index, fiche) {
-      const c = document.createElement("canvas");
-      c.id = "fiche-" + index;
-      c.width = FICHE_L; c.height = FICHE_H;
-      const g = c.getContext("2d");
-
-      // Fond arrondi bleu nuit, legerement transparent
-      const r = 48;
-      g.fillStyle = "rgba(8, 40, 66, 0.92)";
-      g.beginPath();
-      g.moveTo(r, 0); g.lineTo(FICHE_L - r, 0); g.quadraticCurveTo(FICHE_L, 0, FICHE_L, r);
-      g.lineTo(FICHE_L, FICHE_H - r); g.quadraticCurveTo(FICHE_L, FICHE_H, FICHE_L - r, FICHE_H);
-      g.lineTo(r, FICHE_H); g.quadraticCurveTo(0, FICHE_H, 0, FICHE_H - r);
-      g.lineTo(0, r); g.quadraticCurveTo(0, 0, r, 0);
-      g.fill();
-
-      g.textBaseline = "top";
-      g.fillStyle = "#ffffff";
-      g.font = "bold 92px sans-serif";
-      g.fillText(fiche.nom, 56, 44);
-
-      g.fillStyle = "#9fd4ff";
-      g.font = "italic 50px sans-serif";
-      g.fillText(fiche.latin, 56, 152);
-
-      g.fillStyle = "#4fa3d9";
-      g.fillRect(56, 228, FICHE_L - 112, 4);
-
-      g.fillStyle = "#ffffff";
-      g.font = "46px sans-serif";
-      let y = 262;
-      fiche.lignes.forEach((ligne) => {
-        g.fillStyle = "#4fa3d9"; g.fillText("•", 56, y);
-        g.fillStyle = "#ffffff"; g.fillText(ligne, 100, y, FICHE_L - 150);
-        y += 78;
-      });
-
-      document.getElementById("fiches").appendChild(c);
+    // --- Fiche descriptive : texte simple affiche dans le panneau du bas ---
+    function remplirFiche(fiche) {
+      const zone = document.getElementById("fiche-texte");
+      zone.textContent = "";
+      if (!fiche) return;
+      const h = document.createElement("h2"); h.textContent = fiche.nom; zone.appendChild(h);
+      if (fiche.latin) { const l = document.createElement("p"); l.className = "latin"; l.textContent = fiche.latin; zone.appendChild(l); }
+      if (fiche.lignes && fiche.lignes.length) {
+        const ul = document.createElement("ul");
+        fiche.lignes.forEach((t) => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+        zone.appendChild(ul);
+      }
     }
 
     // --- Bouton "Voir la video" : visible tant qu'une photo est reconnue ---
@@ -292,12 +272,13 @@
       clearTimeout(minuterieBouton);
       lienVideoCourant = lien;
       indexVideoCourant = index;
-      document.getElementById("voir-video").style.display = "block";
+      document.getElementById("voir-video").style.display = lien ? "block" : "none";
+      document.getElementById("panneau").style.display = "block";
     }
     function cacherBouton(delai) {
       clearTimeout(minuterieBouton);
       minuterieBouton = setTimeout(() => {
-        document.getElementById("voir-video").style.display = "none";
+        document.getElementById("panneau").style.display = "none";
         lienVideoCourant = null;
       }, delai);
     }
@@ -315,19 +296,8 @@
       // Le fichier targets.mind de ce test contient 4 photos (index 0 a 3).
       const NB_PHOTOS = 4;
       let cibles = "";
-      const fiches = livre.fiches || {};
-      const LARGEUR_FICHE = 1;                              // meme largeur que la photo
-      const HAUTEUR_FICHE = LARGEUR_FICHE * FICHE_H / FICHE_L;
       for (let i = 0; i < NB_PHOTOS; i++) {
         let contenu = "";
-        if (fiches[i]) {
-          dessinerFiche(i, fiches[i]);
-          // La fiche est posee juste sous la photo (la photo est centree, largeur 1).
-          const hauteurPhoto = (livre.hauteurs && livre.hauteurs[i]) || 1;
-          const y = -(hauteurPhoto / 2 + HAUTEUR_FICHE / 2 + 0.04);
-          contenu = `<a-plane width="${LARGEUR_FICHE}" height="${HAUTEUR_FICHE}" position="0 ${y} 0.01"
-                              material="src: #fiche-${i}; shader: flat; transparent: true"></a-plane>`;
-        }
         if (livre.videos[i]) {
           // Plan video pose sur la photo (format 16/9), invisible tant que la video n'est pas lancee.
           contenu += `<a-video id="plan-video-${i}" src="#video-lecteur" visible="false"
@@ -350,23 +320,16 @@
       setTimeout(() => {
         document.querySelectorAll("[mindar-image-target]").forEach((el, index) => {
           el.addEventListener("targetFound", () => {
-            const bandeau = document.getElementById("bandeau");
-            bandeau.style.display = "block";
-
-            const fiche = (livre.fiches || {})[index];
-            bandeau.textContent = fiche ? "Photo reconnue : " + fiche.nom : "Photo reconnue";
-
-            // La video ne se lance plus toute seule : la fiche s'affiche sous la photo,
-            // et le bouton en bas de l'ecran lance la video.
             const fichier = livre.videos[index];
             lienCibleVisible = fichier ? RACINE_VIDEOS + fichier : null;
             indexCibleVisible = index;
-            if (lienCibleVisible && !videoOuverte) montrerBouton(lienCibleVisible, index);
+            ficheCibleVisible = (livre.fiches || {})[index] || null;
+            if (!videoOuverte) { remplirFiche(ficheCibleVisible); montrerBouton(lienCibleVisible, index); }
           });
 
           el.addEventListener("targetLost", () => {
-            document.getElementById("bandeau").style.display = "none";
             lienCibleVisible = null;
+            ficheCibleVisible = null;
             indexCibleVisible = null;
             // Photo perdue pendant la phase AR : on passe tout de suite en plein ecran.
             if (phaseAR && lecteur().currentTime > 0) passerEnPleinEcran();
