@@ -35,6 +35,13 @@
       margin: 12px; padding: 16px; font-size: 18px; border: 0; border-radius: 10px;
       background: #fff; color: #000; font-weight: bold;
     }
+    #voir-video {
+      position: fixed; left: 16px; right: 16px; bottom: 28px; z-index: 1600;
+      padding: 16px; font-size: 18px; font-weight: bold; border: 0; border-radius: 12px;
+      background: #ffffff; color: #0a3d62; box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+      display: none;
+    }
+    #fiches { display: none; }
     #version {
       position: fixed; right: 6px; bottom: 6px; z-index: 1500;
       font-size: 11px; color: #fff; background: rgba(0,0,0,0.5); padding: 2px 6px; border-radius: 4px;
@@ -43,7 +50,7 @@
 </head>
 <body>
   <div id="bandeau"></div>
-  <div id="version">version 2 (lecteur intégré)</div>
+  <div id="version">version 3 (fiche en réalité augmentée)</div>
 
   <!-- Affiche tant qu'aucun livre n'a ete identifie par le QR code de couverture -->
   <div id="porte">
@@ -52,6 +59,12 @@
 
   <!-- Camera + reconnaissance, injectees seulement une fois le livre identifie -->
   <div id="contenu"></div>
+
+  <!-- Bouton affiche quand une photo est reconnue : lance la video de cette photo -->
+  <button id="voir-video" type="button">▶ Voir la vidéo</button>
+
+  <!-- Images des fiches descriptives, dessinees par le script puis plaquees en realite augmentee -->
+  <div id="fiches"></div>
 
   <!-- Lecteur video, place hors de #contenu pour ne pas subir les regles de la camera -->
   <div id="lecteur">
@@ -73,6 +86,51 @@
           1: "test-merou.mp4",  // photo du merou
           2: "v1.mp4",          // photo du corb (groupe)
           3: "v2.mp4"           // photo du sar tambour (raye)
+        },
+        // Hauteur de chaque photo quand sa largeur vaut 1 (lu dans targets.mind) :
+        // sert a placer la fiche juste sous la photo.
+        hauteurs: { 0: 1.328, 1: 0.753, 2: 1.328, 3: 1.328 },
+        // Fiches descriptives affichees en realite augmentee.
+        // TEXTES PROVISOIRES, a relire et valider avant publication.
+        fiches: {
+          0: {
+            nom: "Denti",
+            latin: "Dentex dentex",
+            lignes: [
+              "Taille : jusqu'à environ 1 m",
+              "Habitat : fonds rocheux de Méditerranée",
+              "Prédateur aux dents en forme de crocs"
+            ]
+          },
+          1: {
+            nom: "Mérou brun",
+            latin: "Epinephelus marginatus",
+            lignes: [
+              "Taille : peut dépasser 1 m",
+              "Habitat : fonds rocheux, près d'un abri",
+              "Naît femelle, puis devient mâle",
+              "Espèce protégée en France (moratoire)"
+            ]
+          },
+          2: {
+            nom: "Corb",
+            latin: "Sciaena umbra",
+            lignes: [
+              "Taille : souvent 30 à 50 cm",
+              "Habitat : failles rocheuses et herbiers",
+              "Vit en petits groupes",
+              "Espèce protégée en France (moratoire)"
+            ]
+          },
+          3: {
+            nom: "Sar tambour",
+            latin: "Diplodus cervinus",
+            lignes: [
+              "Taille : jusqu'à environ 55 cm",
+              "Habitat : fonds rocheux",
+              "Reconnaissable à ses larges bandes sombres"
+            ]
+          }
         }
       }
     };
@@ -100,7 +158,7 @@
     window.addEventListener("pageshow", (e) => { if (e.persisted) window.location.reload(); });
 
     let videoOuverte = false;
-    let ignorerJusqua = 0; // court delai apres fermeture, pour ne pas rouvrir aussitot la meme video
+    let lienCibleVisible = null; // video de la photo actuellement dans le champ, s'il y en a une
 
     function systemeAR() {
       const scene = document.querySelector("a-scene");
@@ -125,12 +183,79 @@
       v.removeAttribute("src");
       v.load();
       document.getElementById("lecteur").style.display = "none";
-      ignorerJusqua = Date.now() + 2500;
       videoOuverte = false;
       try { const ar = systemeAR(); if (ar) ar.unpause(); } catch (e) {}
+      // Si la photo est toujours dans le champ, on repropose sa video.
+      if (lienCibleVisible) montrerBouton(lienCibleVisible);
     }
 
     document.getElementById("retour").addEventListener("click", fermerVideo);
+
+    // --- Fiche descriptive : dessinee dans une image, puis affichee sous la photo en AR ---
+    const FICHE_L = 1024, FICHE_H = 600; // taille de l'image de la fiche (pixels)
+
+    function dessinerFiche(index, fiche) {
+      const c = document.createElement("canvas");
+      c.id = "fiche-" + index;
+      c.width = FICHE_L; c.height = FICHE_H;
+      const g = c.getContext("2d");
+
+      // Fond arrondi bleu nuit, legerement transparent
+      const r = 48;
+      g.fillStyle = "rgba(8, 40, 66, 0.92)";
+      g.beginPath();
+      g.moveTo(r, 0); g.lineTo(FICHE_L - r, 0); g.quadraticCurveTo(FICHE_L, 0, FICHE_L, r);
+      g.lineTo(FICHE_L, FICHE_H - r); g.quadraticCurveTo(FICHE_L, FICHE_H, FICHE_L - r, FICHE_H);
+      g.lineTo(r, FICHE_H); g.quadraticCurveTo(0, FICHE_H, 0, FICHE_H - r);
+      g.lineTo(0, r); g.quadraticCurveTo(0, 0, r, 0);
+      g.fill();
+
+      g.textBaseline = "top";
+      g.fillStyle = "#ffffff";
+      g.font = "bold 92px sans-serif";
+      g.fillText(fiche.nom, 56, 44);
+
+      g.fillStyle = "#9fd4ff";
+      g.font = "italic 50px sans-serif";
+      g.fillText(fiche.latin, 56, 152);
+
+      g.fillStyle = "#4fa3d9";
+      g.fillRect(56, 228, FICHE_L - 112, 4);
+
+      g.fillStyle = "#ffffff";
+      g.font = "46px sans-serif";
+      let y = 262;
+      fiche.lignes.forEach((ligne) => {
+        g.fillStyle = "#4fa3d9"; g.fillText("•", 56, y);
+        g.fillStyle = "#ffffff"; g.fillText(ligne, 100, y, FICHE_L - 150);
+        y += 78;
+      });
+
+      document.getElementById("fiches").appendChild(c);
+    }
+
+    // --- Bouton "Voir la video" : visible tant qu'une photo est reconnue ---
+    let lienVideoCourant = null;
+    let minuterieBouton = null;
+
+    function montrerBouton(lien) {
+      clearTimeout(minuterieBouton);
+      lienVideoCourant = lien;
+      document.getElementById("voir-video").style.display = "block";
+    }
+    function cacherBouton(delai) {
+      clearTimeout(minuterieBouton);
+      minuterieBouton = setTimeout(() => {
+        document.getElementById("voir-video").style.display = "none";
+        lienVideoCourant = null;
+      }, delai);
+    }
+    document.getElementById("voir-video").addEventListener("click", () => {
+      if (!lienVideoCourant) return;
+      const lien = lienVideoCourant;
+      cacherBouton(0);
+      ouvrirVideo(lien);
+    });
 
     function demarrerReconnaissance(livre) {
       document.getElementById("porte").style.display = "none";
@@ -138,12 +263,24 @@
       // Le fichier targets.mind de ce test contient 4 photos (index 0 a 3).
       const NB_PHOTOS = 4;
       let cibles = "";
+      const fiches = livre.fiches || {};
+      const LARGEUR_FICHE = 1;                              // meme largeur que la photo
+      const HAUTEUR_FICHE = LARGEUR_FICHE * FICHE_H / FICHE_L;
       for (let i = 0; i < NB_PHOTOS; i++) {
-        cibles += `<a-entity mindar-image-target="targetIndex: ${i}"></a-entity>`;
+        let contenu = "";
+        if (fiches[i]) {
+          dessinerFiche(i, fiches[i]);
+          // La fiche est posee juste sous la photo (la photo est centree, largeur 1).
+          const hauteurPhoto = (livre.hauteurs && livre.hauteurs[i]) || 1;
+          const y = -(hauteurPhoto / 2 + HAUTEUR_FICHE / 2 + 0.04);
+          contenu = `<a-plane width="${LARGEUR_FICHE}" height="${HAUTEUR_FICHE}" position="0 ${y} 0.01"
+                              material="src: #fiche-${i}; shader: flat; transparent: true"></a-plane>`;
+        }
+        cibles += `<a-entity mindar-image-target="targetIndex: ${i}">${contenu}</a-entity>`;
       }
 
       document.getElementById("contenu").innerHTML = `
-        <a-scene mindar-image="imageTargetSrc: ${livre.mind};"
+        <a-scene mindar-image="imageTargetSrc: ${livre.mind}; filterMinCF: 0.0001; filterBeta: 0.001;"
                  color-space="sRGB"
                  renderer="colorManagement: true, physicallyCorrectLights"
                  vr-mode-ui="enabled: false"
@@ -156,22 +293,23 @@
       setTimeout(() => {
         document.querySelectorAll("[mindar-image-target]").forEach((el, index) => {
           el.addEventListener("targetFound", () => {
-            if (videoOuverte || Date.now() < ignorerJusqua) return;
             const bandeau = document.getElementById("bandeau");
             bandeau.style.display = "block";
 
-            const fichier = livre.videos[index];
-            if (!fichier) {
-              bandeau.textContent = "Photo reconnue (n° " + index + ") : pas encore de vidéo associée.";
-              return;
-            }
+            const fiche = (livre.fiches || {})[index];
+            bandeau.textContent = fiche ? "Photo reconnue : " + fiche.nom : "Photo reconnue";
 
-            bandeau.textContent = "Photo reconnue : ouverture de la vidéo...";
-            ouvrirVideo(RACINE_VIDEOS + fichier);
+            // La video ne se lance plus toute seule : la fiche s'affiche sous la photo,
+            // et le bouton en bas de l'ecran lance la video.
+            const fichier = livre.videos[index];
+            lienCibleVisible = fichier ? RACINE_VIDEOS + fichier : null;
+            if (lienCibleVisible && !videoOuverte) montrerBouton(lienCibleVisible);
           });
 
           el.addEventListener("targetLost", () => {
             document.getElementById("bandeau").style.display = "none";
+            lienCibleVisible = null;
+            cacherBouton(2500); // laisse le temps d'appuyer si la photo sort brievement du champ
           });
         });
       }, 0);
