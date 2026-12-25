@@ -74,6 +74,11 @@
 
     if (codeActif) demarrerReconnaissance(LIVRES[codeActif]);
 
+    // Au retour depuis une video (bouton Retour du telephone), le navigateur peut
+    // restaurer la page telle quelle, avec la redirection deja consommee : on la
+    // recharge pour pouvoir scanner la photo suivante.
+    window.addEventListener("pageshow", (e) => { if (e.persisted) window.location.reload(); });
+
     function demarrerReconnaissance(livre) {
       document.getElementById("porte").style.display = "none";
 
