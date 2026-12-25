@@ -1,0 +1,47 @@
+# Envoie le contenu du dossier videos/ du depot vers l'hebergement OVH
+# (capbearedition.com) par SFTP, a chaque fois qu'une video est ajoutee ou modifiee.
+# Le login et le mot de passe ne sont jamais ecrits ici : ils sont lus dans les
+# secrets du depot (Settings > Secrets and variables > Actions).
+
+name: Envoi des videos sur OVH
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "videos/**"
+  workflow_dispatch: # permet aussi de lancer l'envoi a la main depuis l'onglet Actions
+
+env:
+  SERVEUR: ftp.cluster113.hosting.ovh.net
+  # Dossier de destination, relatif au "Repertoire cible" de l'utilisateur FTP dedie.
+  # Si ce repertoire cible est la racine de l'hebergement : www/videos
+  DOSSIER_DISTANT: www/videos
+
+jobs:
+  envoi:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recuperer le depot
+        uses: actions/checkout@v4
+
+      - name: Installer lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Envoyer les videos par SFTP
+        env:
+          FTP_LOGIN: ${{ secrets.FTP_USERNAME }}
+          FTP_MOT_DE_PASSE: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          if [ -z "$FTP_LOGIN" ] || [ -z "$FTP_MOT_DE_PASSE" ]; then
+            echo "Secrets FTP_USERNAME ou FTP_PASSWORD absents du depot." >&2
+            exit 1
+          fi
+          lftp -u "$FTP_LOGIN","$FTP_MOT_DE_PASSE" "sftp://$SERVEUR:22" <<EOF
+          set sftp:auto-confirm yes
+          set net:max-retries 2
+          set net:timeout 30
+          mkdir -p -f $DOSSIER_DISTANT
+          mirror --reverse --only-newer --verbose videos/ $DOSSIER_DISTANT
+          bye
+          EOF
