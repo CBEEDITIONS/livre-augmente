@@ -45,11 +45,6 @@ def radical(nom):
     return os.path.splitext(nom)[0].strip().lower()
 
 
-def titre_depuis_nom(nom):
-    t = re.sub(r"[-_]+", " ", os.path.splitext(nom)[0]).strip()
-    return t[:1].upper() + t[1:] if t else nom
-
-
 def lire_correspondance(source, avis):
     """Lit correspondance.xlsx s'il existe. Renvoie {radical de la photo: informations}."""
     chemin = os.path.join(source, "correspondance.xlsx")
@@ -138,7 +133,7 @@ def assembler(source, videos_presentes, avis):
         retenues.append({
             "photo": photo,
             "video": video,
-            "titre": info.get("titre") or titre_depuis_nom(photo),
+            "titre": info.get("titre", ""),  # pas de titre affiche si le fichier Excel n'en donne pas
             "sous_titre": info.get("sous_titre", ""),
             "lignes": info.get("lignes", []),
         })
@@ -256,7 +251,7 @@ def main():
     with open(fichier_empreinte, "w") as f:
         f.write(nouvelle + "\n")
     resume(f"### Livre « {livre} » : mis a jour, {len(photos)} photo(s)\n\n" + "\n".join(
-        f"- {p['photo']} → {p['video']} ({p['titre']})" for p in photos) + bloc_avis)
+        f"- {p['photo']} → {p['video']} ({p['titre'] or 'sans titre'})" for p in photos) + bloc_avis)
 
 
 if __name__ == "__main__":

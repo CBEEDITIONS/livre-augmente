@@ -38,7 +38,7 @@ jobs:
           node-version: "20"
       - name: Installer les outils
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp ffmpeg
           pip install --quiet openpyxl playwright
           python -m playwright install --with-deps chromium
           cd outils && npm ci --ignore-scripts --no-audit --no-fund
@@ -64,6 +64,53 @@ jobs:
               echo "bye"
             } > "$RUNNER_TEMP/commandes.lftp"
             lftp -u "$FTP_LOGIN","$FTP_MOT_DE_PASSE" -e "source $RUNNER_TEMP/commandes.lftp" "sftp://$SERVEUR:$PORT" < /dev/null
+          done < "$RUNNER_TEMP/livres.txt"
+      - name: Convertir en .mp4 les videos d'un autre format
+        env:
+          SERVEUR: ${{ secrets.SFTP_HOST }}
+          PORT: ${{ secrets.SFTP_PORT }}
+          FTP_LOGIN: ${{ secrets.SFTP_USERNAME }}
+          FTP_MOT_DE_PASSE: ${{ secrets.SFTP_PASSWORD }}
+        run: |
+          # Une video .m4v, .mov ou .webm sans version .mp4 du meme nom est convertie,
+          # et la version .mp4 est deposee a cote de l'originale (qui n'est pas modifiee).
+          PORT="${PORT:-22}"
+          mkdir -p "$RUNNER_TEMP/conversion"
+          while read -r LIVRE PHOTOS VIDEOS; do
+            LISTE="$RUNNER_TEMP/source/$LIVRE.videos.txt"
+            python3 outils/videos_a_convertir.py "$LISTE" > "$RUNNER_TEMP/a-convertir.txt"
+            while IFS= read -r NOM; do
+              [ -n "$NOM" ] || continue
+              MP4="${NOM%.*}.mp4"
+              echo "Conversion de $NOM en $MP4"
+              rm -f "$RUNNER_TEMP/conversion/"*
+              {
+                echo "set sftp:auto-confirm yes"
+                echo "set net:max-retries 1"
+                echo "set net:timeout 30"
+                echo "set cmd:fail-exit yes"
+                echo "get \"$VIDEOS/$NOM\" -o \"$RUNNER_TEMP/conversion/entree\""
+                echo "bye"
+              } > "$RUNNER_TEMP/commandes.lftp"
+              lftp -u "$FTP_LOGIN","$FTP_MOT_DE_PASSE" -e "source $RUNNER_TEMP/commandes.lftp" "sftp://$SERVEUR:$PORT" < /dev/null
+              if ! outils/convertir_video.sh "$RUNNER_TEMP/conversion/entree" "$RUNNER_TEMP/conversion/sortie.mp4" < /dev/null; then
+                echo "::warning::Conversion impossible pour $NOM : la video d'origine reste utilisee."
+                echo "- $NOM : conversion en .mp4 impossible, la video d'origine reste utilisee." >> "$GITHUB_STEP_SUMMARY"
+                continue
+              fi
+              {
+                echo "set sftp:auto-confirm yes"
+                echo "set net:max-retries 1"
+                echo "set net:timeout 30"
+                echo "set cmd:fail-exit yes"
+                echo "put \"$RUNNER_TEMP/conversion/sortie.mp4\" -o \"$VIDEOS/$MP4.envoi\""
+                echo "mv \"$VIDEOS/$MP4.envoi\" \"$VIDEOS/$MP4\""
+                echo "bye"
+              } > "$RUNNER_TEMP/commandes.lftp"
+              lftp -u "$FTP_LOGIN","$FTP_MOT_DE_PASSE" -e "source $RUNNER_TEMP/commandes.lftp" "sftp://$SERVEUR:$PORT" < /dev/null
+              echo "$VIDEOS/$MP4" >> "$LISTE"
+              echo "- $NOM converti en $MP4" >> "$GITHUB_STEP_SUMMARY"
+            done < "$RUNNER_TEMP/a-convertir.txt"
           done < "$RUNNER_TEMP/livres.txt"
       - name: Construire les livres
         run: |
