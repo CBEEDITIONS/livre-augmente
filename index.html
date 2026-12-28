@@ -58,7 +58,7 @@
 </head>
 <body>
   <div id="bandeau"></div>
-  <div id="version">version 8</div>
+  <div id="version">version 9</div>
 
   <!-- Affiche tant qu'aucun livre n'a ete identifie par le QR code de couverture -->
   <div id="porte">
@@ -212,7 +212,7 @@
         document.querySelectorAll("[mindar-image-target]").forEach((el, index) => {
           el.addEventListener("targetFound", () => {
             const photo = livre.photos[index] || {};
-            lienCibleVisible = photo.video ? livre.urlVideos + photo.video : null;
+            lienCibleVisible = photo.video ? livre.urlVideos + encodeURIComponent(photo.video) : null;
             indexCibleVisible = index;
             ficheCibleVisible = photo.titre ? { nom: photo.titre, latin: photo.sous_titre, lignes: photo.lignes } : null;
             if (!videoOuverte) { remplirFiche(ficheCibleVisible); montrerBouton(lienCibleVisible, index); }
