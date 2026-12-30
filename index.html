@@ -58,7 +58,7 @@
 </head>
 <body>
   <div id="bandeau"></div>
-  <div id="version">version 10</div>
+  <div id="version">version 11</div>
 
   <!-- Affiche tant qu'aucun livre n'a ete identifie par le QR code de couverture -->
   <div id="porte">
@@ -119,13 +119,54 @@
       return scene && scene.systems ? scene.systems["mindar-image-system"] : null;
     }
 
+    // --- Pause et reprise du scanner ---
+    // Quand on met MindAR en pause puis qu'on le relance, il repart de zero mais n'envoie
+    // jamais "photo perdue" pour la photo qui etait a l'ecran. Elle reste donc notee comme
+    // visible : son ancienne video est reproposee, et elle n'est plus jamais redetectee.
+    // On remet donc nous-memes toutes les photos a l'etat "non vue" avant de relancer.
+    let pauseDepuis = 0;       // heure de la mise en pause (0 : scanner actif)
+    let analyseTerminee = true; // la derniere image en cours d'analyse est finie
+    let numeroReprise = 0;
+
+    function mettreScannerEnPause() {
+      numeroReprise++;
+      if (pauseDepuis) return;
+      const ar = systemeAR();
+      if (!ar || !ar.controller) return;
+      pauseDepuis = Date.now();
+      analyseTerminee = false;
+      ar.pause(true);
+    }
+
+    function oublierPhotos() {
+      const ar = systemeAR();
+      if (ar) ar.anchorEntities.forEach((a) => { a.el.el.object3D.visible = false; });
+      lienCibleVisible = null;
+      indexCibleVisible = null;
+      ficheCibleVisible = null;
+      cacherBouton(0);
+    }
+
+    function relancerScanner() {
+      const numero = ++numeroReprise;
+      const essayer = () => {
+        if (numero !== numeroReprise || !pauseDepuis) return; // une autre video a ete ouverte
+        // On attend la fin de l'analyse en cours, sinon deux analyses tourneraient en parallele.
+        if (!analyseTerminee && Date.now() - pauseDepuis < 1200) { setTimeout(essayer, 50); return; }
+        oublierPhotos();
+        pauseDepuis = 0;
+        systemeAR().unpause();
+      };
+      essayer();
+    }
+
     // --- Lancement de la video : directement dans le lecteur plein ecran ---
     function lecteur() { return document.getElementById("video-lecteur"); }
 
     function lancerVideo(lien) {
       videoOuverte = true;
       document.getElementById("bandeau").style.display = "none";
-      try { const ar = systemeAR(); if (ar) ar.pause(true); } catch (e) {}
+      try { mettreScannerEnPause(); } catch (e) { console.error(e); }
       const v = lecteur();
       v.src = lien;
       document.getElementById("lecteur").style.display = "flex";
@@ -139,9 +180,10 @@
       v.load();
       document.getElementById("lecteur").style.display = "none";
       videoOuverte = false;
-      try { const ar = systemeAR(); if (ar) ar.unpause(); } catch (e) {}
-      // Si la photo est toujours dans le champ, on repropose sa fiche et sa video.
-      if (indexCibleVisible !== null) { remplirFiche(ficheCibleVisible); montrerBouton(lienCibleVisible, indexCibleVisible); }
+      // Le scanner repart de zero : si la photo est encore devant la camera, elle est
+      // reconnue de nouveau ; sinon c'est la photo suivante.
+      oublierPhotos();
+      try { relancerScanner(); } catch (e) { console.error(e); }
     }
 
     document.getElementById("retour").addEventListener("click", fermerVideo);
@@ -209,6 +251,12 @@
       `;
 
       setTimeout(() => {
+        // Previent quand l'analyse de l'image en cours est finie (voir relancerScanner).
+        document.querySelector("a-scene").addEventListener("arReady", () => {
+          const c = systemeAR().controller;
+          const suite = c.onUpdate;
+          c.onUpdate = (d) => { suite(d); if (d.type === "processDone") analyseTerminee = true; };
+        });
         document.querySelectorAll("[mindar-image-target]").forEach((el, index) => {
           el.addEventListener("targetFound", () => {
             const photo = livre.photos[index] || {};
@@ -219,6 +267,9 @@
           });
 
           el.addEventListener("targetLost", () => {
+            // La photo precedente peut etre declaree perdue apres la detection de la
+            // nouvelle : dans ce cas, on ne touche pas au panneau de la nouvelle.
+            if (index !== indexCibleVisible) return;
             lienCibleVisible = null;
             ficheCibleVisible = null;
             indexCibleVisible = null;
