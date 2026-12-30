@@ -35,6 +35,16 @@
      0.44,
      0.42
     ]
+   },
+   "fiche": {
+    "titre": "Mérou brun",
+    "sous_titre": "Epinephelus marginatus",
+    "lignes": [
+     "Taille : souvent 40 à 80 cm, jusqu’à 1,40 m",
+     "Où : fonds rocheux, près d’une cavité",
+     "Naît femelle, puis devient mâle",
+     "Pêche de loisir interdite (moratoire reconduit fin 2023 pour 10 ans)"
+    ]
    }
   },
   {
@@ -52,6 +62,16 @@
      0.4,
      0.42,
      0.62
+    ]
+   },
+   "fiche": {
+    "titre": "Corb",
+    "sous_titre": "Sciaena umbra",
+    "lignes": [
+     "Taille : jusqu’à 50 ou 55 cm",
+     "Où : rochers et herbiers, à l’abri le jour",
+     "Vit en petits groupes",
+     "Pêche de loisir interdite (moratoire)"
     ]
    }
   },
@@ -71,6 +91,16 @@
      0.45,
      0.72
     ]
+   },
+   "fiche": {
+    "titre": "Sar tambour",
+    "sous_titre": "Diplodus cervinus",
+    "lignes": [
+     "Taille : 10 à 40 cm, jusqu’à 55 cm",
+     "Où : fonds rocheux",
+     "Cinq larges bandes sombres et de grosses lèvres",
+     "Revenu dans la réserve de Banyuls grâce à la protection"
+    ]
    }
   },
   {
@@ -89,6 +119,16 @@
      0.47,
      0.74
     ]
+   },
+   "fiche": {
+    "titre": "Denti",
+    "sous_titre": "Dentex dentex",
+    "lignes": [
+     "Taille : jusqu’à 1 m",
+     "Où : rochers et coralligène",
+     "Grand voyageur",
+     "Quatre à six crocs à l’avant de chaque mâchoire"
+    ]
    }
   },
   {
@@ -96,7 +136,17 @@
    "nom": "Barracuda",
    "page": 27,
    "page_fin": 30,
-   "dessin": "M2 33L14 28C28 24 42 26 52 30L62 23L59 32L62 41L52 35C40 39 24 40 12 37L2 36L12 34ZM16 30a2 2 0 1 0 4 0a2 2 0 1 0-4 0Z"
+   "dessin": "M2 33L14 28C28 24 42 26 52 30L62 23L59 32L62 41L52 35C40 39 24 40 12 37L2 36L12 34ZM16 30a2 2 0 1 0 4 0a2 2 0 1 0-4 0Z",
+   "fiche": {
+    "titre": "Barracuda",
+    "sous_titre": "Sphyraena viridensis",
+    "lignes": [
+     "Taille : jusqu’à 1,20 m",
+     "Où : Méditerranée et Atlantique proche",
+     "Son vrai nom est bécune à bouche jaune",
+     "Le grand barracuda tropical est une autre espèce"
+    ]
+   }
   },
   {
    "id": "murene",
@@ -105,21 +155,49 @@
    "page_fin": 34,
    "dessin": "M8 20a4 4 0 1 0 8 0a4 4 0 1 0-8 0Z",
    "traits": "M12 20C24 10 32 22 24 31C16 40 24 51 35 46C46 41 44 30 56 32",
-   "epaisseur": 8
+   "epaisseur": 8,
+   "fiche": {
+    "titre": "Murène",
+    "sous_titre": "Muraena helena",
+    "lignes": [
+     "Taille : jusqu’à 1,50 m",
+     "Où : sur les rochers, en Méditerranée et en Atlantique Est",
+     "Peau sans écailles, brun violacé marbré de jaune"
+    ]
+   }
   },
   {
    "id": "rascasse",
    "nom": "Rascasse",
    "page": 35,
    "page_fin": 38,
-   "dessin": "M5 38C8 28 14 24 18 24L20 14L24 22L28 12L31 21L36 12L38 22L44 16L45 27L50 32L60 24V46L50 38C40 48 18 50 5 38ZM15 32a2 2 0 1 0 4 0a2 2 0 1 0-4 0Z"
+   "dessin": "M5 38C8 28 14 24 18 24L20 14L24 22L28 12L31 21L36 12L38 22L44 16L45 27L50 32L60 24V46L50 38C40 48 18 50 5 38ZM15 32a2 2 0 1 0 4 0a2 2 0 1 0-4 0Z",
+   "fiche": {
+    "titre": "Rascasse",
+    "sous_titre": "Scorpaena scrofa",
+    "lignes": [
+     "Où : posée sur le fond",
+     "Des lambeaux de peau brouillent sa silhouette",
+     "Épines venimeuses : on regarde sans toucher"
+    ]
+   }
   },
   {
    "id": "girelle",
    "nom": "Girelle-paon",
    "page": 39,
    "page_fin": 42,
-   "dessin": "M4 33C14 22 34 21 48 29L60 22L57 33L60 44L48 36C34 44 14 43 4 33ZM24 26L27 25V41L24 40ZM33 26L36 27V40L33 41ZM12 31a2 2 0 1 0 4 0a2 2 0 1 0-4 0Z"
+   "dessin": "M4 33C14 22 34 21 48 29L60 22L57 33L60 44L48 36C34 44 14 43 4 33ZM24 26L27 25V41L24 40ZM33 26L36 27V40L33 41ZM12 31a2 2 0 1 0 4 0a2 2 0 1 0-4 0Z",
+   "fiche": {
+    "titre": "Girelle-paon",
+    "sous_titre": "Thalassoma pavo",
+    "lignes": [
+     "Taille : 10 à 20 cm",
+     "Où : rochers et herbiers, surtout de 0 à 30 m",
+     "La nuit, elle s’enfouit dans le sable",
+     "Certaines femelles deviennent mâles"
+    ]
+   }
   },
   {
    "id": "poulpe",
@@ -128,7 +206,17 @@
    "page_fin": 46,
    "dessin": "M32 6C19 6 17 22 24 32H40C47 22 45 6 32 6ZM25 24a2 2 0 1 0 4 0a2 2 0 1 0-4 0ZM35 24a2 2 0 1 0 4 0a2 2 0 1 0-4 0Z",
    "traits": "M25 31C20 38 10 34 8 46M28 32C27 42 18 44 18 56M32 32V58M36 32C37 42 46 44 46 56M39 31C44 38 54 34 56 46",
-   "epaisseur": 4
+   "epaisseur": 4,
+   "fiche": {
+    "titre": "Poulpe",
+    "sous_titre": "Octopus vulgaris",
+    "lignes": [
+     "Taille : environ 60 cm, jusqu’à 1,30 m",
+     "Où : rochers, dans un gîte qu’il défend",
+     "Change de couleur grâce à sa peau",
+     "La femelle veille sur ses œufs sans se nourrir"
+    ]
+   }
   },
   {
    "id": "raie",
@@ -137,7 +225,16 @@
    "page_fin": 50,
    "dessin": "M32 8C40 16 54 24 60 32C50 38 40 42 34 48L32 50L30 48C24 42 14 38 4 32C10 24 24 16 32 8ZM26 20a2 2 0 1 0 4 0a2 2 0 1 0-4 0ZM34 20a2 2 0 1 0 4 0a2 2 0 1 0-4 0Z",
    "traits": "M32 48C32 54 36 56 34 62",
-   "epaisseur": 3
+   "epaisseur": 3,
+   "fiche": {
+    "titre": "Raie pastenague",
+    "sous_titre": "Dasyatis pastinaca",
+    "lignes": [
+     "Taille : plus de 1 m, jusqu’à 2,50 m",
+     "Corps en losange et queue en fouet",
+     "Aiguillon venimeux : on garde ses distances"
+    ]
+   }
   },
   {
    "id": "meduse",
@@ -146,7 +243,16 @@
    "page_fin": 54,
    "dessin": "M8 30C8 14 20 6 32 6S56 14 56 30C52 34 48 28 44 32C40 35 36 29 32 32C28 35 24 29 20 32C16 35 12 33 8 30Z",
    "traits": "M16 37C14 44 20 48 16 58M26 37C24 46 30 48 26 60M38 37C36 46 42 48 38 60M48 37C46 44 52 48 48 58",
-   "epaisseur": 3
+   "epaisseur": 3,
+   "fiche": {
+    "titre": "Méduse",
+    "sous_titre": "Pelagia noctiluca",
+    "lignes": [
+     "Taille : ombrelle jusqu’à 17 cm",
+     "Où : en pleine eau, près du littoral certains étés",
+     "Huit tentacules très urticants, parfois de 60 cm"
+    ]
+   }
   },
   {
    "id": "etoile",
@@ -155,7 +261,16 @@
    "page_fin": 58,
    "dessin": "M32 6L38.5 24.1L57.7 24.7L42.5 36.4L47.9 54.8L32 44L16.1 54.8L21.5 36.4L6.3 24.7L25.5 24.1Z",
    "traits": "M32 6L38.5 24.1L57.7 24.7L42.5 36.4L47.9 54.8L32 44L16.1 54.8L21.5 36.4L6.3 24.7L25.5 24.1Z",
-   "epaisseur": 4
+   "epaisseur": 4,
+   "fiche": {
+    "titre": "Étoile de mer",
+    "sous_titre": "Echinaster sepositus",
+    "lignes": [
+     "Où : fonds durs, de la surface à plus de 200 m",
+     "Rouge vif, visible de loin",
+     "Cinq bras, parfois plus"
+    ]
+   }
   },
   {
    "id": "gorgono",
@@ -164,7 +279,17 @@
    "page_fin": 62,
    "dessin": "M25 32a7 7 0 1 0 14 0a7 7 0 1 0-14 0Z",
    "traits": "M32 26V16L26 6M32 16L38 6M38 30L48 25L50 14M48 25L60 26M36 37L44 47L42 58M44 47L56 50M28 37L20 47L8 50M20 47L22 58M26 30L16 25L4 26M16 25L14 14",
-   "epaisseur": 3
+   "epaisseur": 3,
+   "fiche": {
+    "titre": "Gorgonocéphale",
+    "sous_titre": "Astrospartus mediterraneus",
+    "lignes": [
+     "Taille : jusqu’à 80 cm déployé",
+     "Où : sur les gorgones, surtout au-delà de 50 m",
+     "En pelote le jour, il déploie ses bras la nuit",
+     "La lumière le fait se replier"
+    ]
+   }
   },
   {
    "id": "corail",
@@ -173,7 +298,16 @@
    "page_fin": 66,
    "dessin": "",
    "traits": "M32 60V36M32 44L18 32V16M18 28L8 20M32 36L42 24V8M42 26L54 16M32 36L30 14",
-   "epaisseur": 6
+   "epaisseur": 6,
+   "fiche": {
+    "titre": "Corail rouge",
+    "sous_titre": "Corallium rubrum",
+    "lignes": [
+     "Où : parois rocheuses et coralligène, de 5 m à 1 000 m",
+     "C’est un animal",
+     "Ses polypes blancs portent huit tentacules"
+    ]
+   }
   },
   {
    "id": "gorgone",
@@ -182,7 +316,16 @@
    "page_fin": 70,
    "dessin": "",
    "traits": "M32 60V10M32 50L12 30V18M32 42L20 28V10M32 50L52 30V18M32 42L44 28V10M18 36L8 34M46 36L56 34",
-   "epaisseur": 3.5
+   "epaisseur": 3.5,
+   "fiche": {
+    "titre": "Gorgone",
+    "sous_titre": "Paramuricea clavata",
+    "lignes": [
+     "Taille : jusqu’à 1 m",
+     "Où : parois à l’ombre et entrées de grottes, de 7 à 110 m",
+     "On dirait une plante, c’est une colonie d’animaux"
+    ]
+   }
   },
   {
    "id": "anemone",
@@ -191,21 +334,48 @@
    "page_fin": 74,
    "dessin": "M18 40H46L42 58H22Z",
    "traits": "M20 40C16 30 22 24 14 14M27 40C24 28 30 22 26 8M37 40C40 28 34 22 38 8M44 40C48 30 42 24 50 14",
-   "epaisseur": 4.5
+   "epaisseur": 4.5,
+   "fiche": {
+    "titre": "Anémone",
+    "sous_titre": "Anemonia viridis",
+    "lignes": [
+     "Taille : une dizaine de centimètres",
+     "Ses tentacules collent à la peau au point de casser",
+     "On regarde sans toucher"
+    ]
+   }
   },
   {
    "id": "eponge",
    "nom": "Éponge",
    "page": 75,
    "page_fin": 78,
-   "dessin": "M14 56C4 48 8 34 12 28C10 14 24 10 28 20C32 8 48 8 48 22C58 26 60 46 50 56ZM17 33a4 4 0 1 0 8 0a4 4 0 1 0-8 0ZM35 27a4 4 0 1 0 8 0a4 4 0 1 0-8 0ZM29 45a4 4 0 1 0 8 0a4 4 0 1 0-8 0Z"
+   "dessin": "M14 56C4 48 8 34 12 28C10 14 24 10 28 20C32 8 48 8 48 22C58 26 60 46 50 56ZM17 33a4 4 0 1 0 8 0a4 4 0 1 0-8 0ZM35 27a4 4 0 1 0 8 0a4 4 0 1 0-8 0ZM29 45a4 4 0 1 0 8 0a4 4 0 1 0-8 0Z",
+   "fiche": {
+    "titre": "Éponge",
+    "sous_titre": "Spongia officinalis",
+    "lignes": [
+     "Où : Méditerranée et Atlantique proche",
+     "C’est un animal",
+     "Celle-ci est l’éponge de toilette"
+    ]
+   }
   },
   {
    "id": "coralli",
    "nom": "Coralligène",
    "page": 79,
    "page_fin": 82,
-   "dessin": "M4 58V36C8 22 18 26 22 16C28 6 40 10 42 20C52 20 60 32 60 58H44C46 44 40 36 32 36S18 44 20 58Z"
+   "dessin": "M4 58V36C8 22 18 26 22 16C28 6 40 10 42 20C52 20 60 32 60 58H44C46 44 40 36 32 36S18 44 20 58Z",
+   "fiche": {
+    "titre": "Coralligène",
+    "sous_titre": "",
+    "lignes": [
+     "Où : tombants et massifs, de 20 à 120 m",
+     "Un milieu bâti par des algues calcaires",
+     "Il abrite plus de 1 700 espèces"
+    ]
+   }
   },
   {
    "id": "algues",
@@ -214,14 +384,31 @@
    "page_fin": 86,
    "dessin": "",
    "traits": "M20 60C14 48 26 42 20 30C16 22 22 16 20 8M34 60C40 48 28 40 34 28C38 20 32 14 36 6M48 60C44 52 52 44 47 36",
-   "epaisseur": 4.5
+   "epaisseur": 4.5,
+   "fiche": {
+    "titre": "Algues",
+    "sous_titre": "",
+    "lignes": [
+     "Certaines construisent le coralligène",
+     "Elles le font grandir de 1 à 4 mm par an"
+    ]
+   }
   },
   {
    "id": "posidonie",
    "nom": "Posidonie",
    "page": 87,
    "page_fin": 90,
-   "dessin": "M14 60C12 40 8 26 4 16C14 26 18 42 19 60ZM24 60C22 36 22 20 26 6C30 22 30 40 29 60ZM35 60C36 40 42 24 50 10C48 28 42 44 40 60ZM45 60C48 48 54 38 61 32C58 44 52 52 50 60Z"
+   "dessin": "M14 60C12 40 8 26 4 16C14 26 18 42 19 60ZM24 60C22 36 22 20 26 6C30 22 30 40 29 60ZM35 60C36 40 42 24 50 10C48 28 42 44 40 60ZM45 60C48 48 54 38 61 32C58 44 52 52 50 60Z",
+   "fiche": {
+    "titre": "Posidonie",
+    "sous_titre": "Posidonia oceanica",
+    "lignes": [
+     "Où : prairies sous-marines, jusqu’à 40 m de fond",
+     "C’est une plante à fleurs",
+     "Protégée en France depuis 1988"
+    ]
+   }
   }
  ]
 }

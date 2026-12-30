@@ -81,7 +81,10 @@ function creerPasseport({ cle, definition, photos, surOuverture, surFermeture })
       zone.appendChild(ul);
     }
   }
-  const photoAvecFiche = (id) => photos.find((p) => p.rencontre === id && p.titre);
+  // Fiche d'une rencontre : celle du fichier Excel si une photo du chapitre en a une,
+  // sinon celle de passeport.json.
+  const ficheDe = (id, photo) => (photo && photo.titre ? photo : photos.find((p) => p.rencontre === id && p.titre))
+    || parId[id].fiche || { titre: parId[id].nom, lignes: [] };
 
   // --- Bouton d'acces, toujours visible pendant le scan ---
   const acces = bouton("", "", () => ouvrir());
@@ -148,17 +151,17 @@ function creerPasseport({ cle, definition, photos, surOuverture, surFermeture })
   function montrerDetail(r) {
     fermerDetail();
     const fait = estFaite(r.id);
-    const photo = photoAvecFiche(r.id);
+    const fiche = ficheDe(r.id);
     const d = el("div");
     d.id = "detail";
     const tete = el("div", "tete");
     const noms = el("div");
-    noms.appendChild(el("h2", "", fait && photo ? photo.titre : r.nom));
-    if (fait && photo && photo.sous_titre) noms.appendChild(el("div", "latin", photo.sous_titre));
+    noms.appendChild(el("h2", "", fait ? fiche.titre : r.nom));
+    if (fait && fiche.sous_titre) noms.appendChild(el("div", "latin", fiche.sous_titre));
     tete.append(rond(r, fait), noms);
     d.appendChild(tete);
     if (fait) {
-      ajouterFiche(d, photo);
+      ajouterFiche(d, fiche);
       d.appendChild(el("p", "", etat.faites[r.id].video ? "Vidéo vue." : "Scannez encore sa photo pour voir la vidéo et gagner l'étoile."));
     } else if (aScanner.has(r.id)) {
       d.appendChild(el("p", "", "Pas encore rencontré. Cherchez sa photo à partir de la page " + r.page + " du livre."));
@@ -229,14 +232,15 @@ function creerPasseport({ cle, definition, photos, surOuverture, surFermeture })
   function remplirPanneau(zone, resultat, photo) {
     zone.textContent = "";
     const r = resultat.rencontre;
+    const fiche = ficheDe(r.id, photo);
     const tampon = el("div", resultat.nouvelle ? "nouveau" : "");
     tampon.id = "tampon";
     tampon.append(rond(r, true), el("span", "mention", "RENCONTRÉ"));
     const annonce = el("div", "", resultat.nouvelle ? "Nouvelle rencontre !" : "Vous vous connaissez déjà");
     annonce.id = "annonce";
-    zone.append(tampon, annonce, el("h2", "", photo.titre || r.nom));
-    if (photo.titre && photo.sous_titre) zone.appendChild(el("p", "latin", photo.sous_titre));
-    ajouterFiche(zone, photo);
+    zone.append(tampon, annonce, el("h2", "", fiche.titre));
+    if (fiche.sous_titre) zone.appendChild(el("p", "latin", fiche.sous_titre));
+    ajouterFiche(zone, fiche);
     if (resultat.message) {
       const m = el("div", "", resultat.message);
       m.id = "felicitations";
