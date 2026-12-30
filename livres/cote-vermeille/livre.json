@@ -62,5 +62,11 @@
       ],
       "rencontre": "sar"
     }
-  ]
+  ],
+  "vignettes": {
+    "merou": "48ec624f",
+    "corb": "c56bfd09",
+    "sar": "13042f6f",
+    "denti": "72575974"
+  }
 }
