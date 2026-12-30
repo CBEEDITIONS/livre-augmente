@@ -39,7 +39,7 @@ jobs:
       - name: Installer les outils
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq lftp ffmpeg
-          pip install --quiet openpyxl playwright
+          pip install --quiet openpyxl playwright opencv-python-headless
           python -m playwright install --with-deps chromium
           cd outils && npm ci --ignore-scripts --no-audit --no-fund
       - name: Recuperer les photos et les fichiers de correspondance
@@ -119,6 +119,30 @@ jobs:
             python3 -u outils/construire_livre.py "$LIVRE" "$RUNNER_TEMP/source/$LIVRE" "$RUNNER_TEMP/source/$LIVRE.videos.txt" < /dev/null || ECHEC=1
           done < "$RUNNER_TEMP/livres.txt"
           echo "ECHEC=$ECHEC" >> "$GITHUB_ENV"
+      - name: Deposer les vignettes du passeport sur l'hebergement
+        env:
+          SERVEUR: ${{ secrets.SFTP_HOST }}
+          PORT: ${{ secrets.SFTP_PORT }}
+          FTP_LOGIN: ${{ secrets.SFTP_USERNAME }}
+          FTP_MOT_DE_PASSE: ${{ secrets.SFTP_PASSWORD }}
+        run: |
+          # Petites images du passeport, dans le sous-dossier vignettes/ du dossier des videos.
+          PORT="${PORT:-22}"
+          while read -r LIVRE PHOTOS VIDEOS; do
+            IMAGES="$RUNNER_TEMP/source/$LIVRE.vignettes"
+            [ -d "$IMAGES" ] || continue
+            if git diff --quiet -- "livres/$LIVRE/livre.json"; then continue; fi
+            {
+              echo "set sftp:auto-confirm yes"
+              echo "set net:max-retries 1"
+              echo "set net:timeout 20"
+              echo "set cmd:fail-exit yes"
+              echo "mirror --reverse --verbose $IMAGES $VIDEOS/vignettes"
+              echo "bye"
+            } > "$RUNNER_TEMP/commandes.lftp"
+            lftp -u "$FTP_LOGIN","$FTP_MOT_DE_PASSE" -e "source $RUNNER_TEMP/commandes.lftp" "sftp://$SERVEUR:$PORT" < /dev/null
+            echo "- Vignettes du passeport deposees pour $LIVRE" >> "$GITHUB_STEP_SUMMARY"
+          done < "$RUNNER_TEMP/livres.txt"
       - name: Publier les changements
         run: |
           git add livres

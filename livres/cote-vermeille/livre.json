@@ -11,7 +11,8 @@
         "Habitat : failles rocheuses et herbiers",
         "Vit en petits groupes",
         "Espèce protégée en France (moratoire)"
-      ]
+      ],
+      "rencontre": "corb"
     },
     {
       "video": "v3.mp4",
@@ -21,13 +22,15 @@
         "Taille : jusqu'à environ 1 m",
         "Habitat : fonds rocheux de Méditerranée",
         "Prédateur aux dents en forme de crocs"
-      ]
+      ],
+      "rencontre": "denti"
     },
     {
       "video": "P5IMG1V1.mp4",
       "titre": "",
       "sous_titre": "",
-      "lignes": []
+      "lignes": [],
+      "rencontre": "merou"
     },
     {
       "video": "P5IMG2V2.mp4",
@@ -38,13 +41,15 @@
         "Habitat : fonds rocheux, près d'un abri",
         "Naît femelle, puis devient mâle",
         "Espèce protégée en France (moratoire)"
-      ]
+      ],
+      "rencontre": "merou"
     },
     {
       "video": "P6IMG1V1.mp4",
       "titre": "",
       "sous_titre": "",
-      "lignes": []
+      "lignes": [],
+      "rencontre": "merou"
     },
     {
       "video": "v2.mp4",
@@ -54,7 +59,8 @@
         "Taille : jusqu'à environ 55 cm",
         "Habitat : fonds rocheux",
         "Reconnaissable à ses larges bandes sombres"
-      ]
+      ],
+      "rencontre": "sar"
     }
   ]
 }

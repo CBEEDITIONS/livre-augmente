@@ -1,0 +1,227 @@
+{
+ "titre": "Côte Vermeille",
+ "grades": [
+  {
+   "a_partir_de": 0,
+   "nom": "Embarqué"
+  },
+  {
+   "a_partir_de": 3,
+   "nom": "Curieux"
+  },
+  {
+   "a_partir_de": 10,
+   "nom": "Explorateur"
+  },
+  {
+   "a_partir_de": 20,
+   "nom": "Gardien de la Côte Vermeille"
+  }
+ ],
+ "rencontres": [
+  {
+   "id": "merou",
+   "nom": "Mérou",
+   "page": 5,
+   "page_fin": 12,
+   "dessin": "M5 34C8 20 24 14 38 18C45 20 49 26 51 29C54 24 58 23 60 25C62 30 62 36 60 41C58 43 54 42 51 38C46 46 34 50 22 48C12 46 6 41 5 34ZM14 28a2 2 0 1 0 4 0a2 2 0 1 0-4 0Z",
+   "fichiers": [
+    "merou"
+   ],
+   "vignette": {
+    "photo": "merou",
+    "cadre": [
+     0.555,
+     0.5,
+     0.5
+    ]
+   }
+  },
+  {
+   "id": "corb",
+   "nom": "Corb",
+   "page": 13,
+   "page_fin": 18,
+   "dessin": "M6 38C10 22 24 10 36 18C44 23 48 29 50 32L59 24L57 34L59 44L50 37C42 43 20 46 6 38ZM14 31a2 2 0 1 0 4 0a2 2 0 1 0-4 0Z",
+   "fichiers": [
+    "corb"
+   ],
+   "vignette": {
+    "photo": "corb",
+    "cadre": [
+     0.4,
+     0.42,
+     0.62
+    ]
+   }
+  },
+  {
+   "id": "sar",
+   "nom": "Sar tambour",
+   "page": 19,
+   "page_fin": 22,
+   "dessin": "M6 33C12 16 34 10 46 28L58 18V46L46 37C36 52 12 48 6 33ZM20 20L24 18V46L20 44ZM30 17L34 18V46L30 47ZM39 23L42 26V40L39 43ZM12 31a2 2 0 1 0 4 0a2 2 0 1 0-4 0Z",
+   "fichiers": [
+    "sar-tambour"
+   ],
+   "vignette": {
+    "photo": "sar-tambour",
+    "cadre": [
+     0.6,
+     0.45,
+     0.72
+    ]
+   }
+  },
+  {
+   "id": "denti",
+   "nom": "Denti",
+   "page": 23,
+   "page_fin": 26,
+   "dessin": "M5 36C5 24 18 17 32 20C42 22 47 28 49 31L60 20L56 33L60 46L49 36C42 43 26 46 14 44C8 43 5 40 5 36ZM14 29a2 2 0 1 0 4 0a2 2 0 1 0-4 0Z",
+   "fichiers": [
+    "denti"
+   ],
+   "vignette": {
+    "photo": "denti",
+    "cadre": [
+     0.62,
+     0.47,
+     0.74
+    ]
+   }
+  },
+  {
+   "id": "barracuda",
+   "nom": "Barracuda",
+   "page": 27,
+   "page_fin": 30,
+   "dessin": "M2 33L14 28C28 24 42 26 52 30L62 23L59 32L62 41L52 35C40 39 24 40 12 37L2 36L12 34ZM16 30a2 2 0 1 0 4 0a2 2 0 1 0-4 0Z"
+  },
+  {
+   "id": "murene",
+   "nom": "Murène",
+   "page": 31,
+   "page_fin": 34,
+   "dessin": "M8 20a4 4 0 1 0 8 0a4 4 0 1 0-8 0Z",
+   "traits": "M12 20C24 10 32 22 24 31C16 40 24 51 35 46C46 41 44 30 56 32",
+   "epaisseur": 8
+  },
+  {
+   "id": "rascasse",
+   "nom": "Rascasse",
+   "page": 35,
+   "page_fin": 38,
+   "dessin": "M5 38C8 28 14 24 18 24L20 14L24 22L28 12L31 21L36 12L38 22L44 16L45 27L50 32L60 24V46L50 38C40 48 18 50 5 38ZM15 32a2 2 0 1 0 4 0a2 2 0 1 0-4 0Z"
+  },
+  {
+   "id": "girelle",
+   "nom": "Girelle-paon",
+   "page": 39,
+   "page_fin": 42,
+   "dessin": "M4 33C14 22 34 21 48 29L60 22L57 33L60 44L48 36C34 44 14 43 4 33ZM24 26L27 25V41L24 40ZM33 26L36 27V40L33 41ZM12 31a2 2 0 1 0 4 0a2 2 0 1 0-4 0Z"
+  },
+  {
+   "id": "poulpe",
+   "nom": "Poulpe",
+   "page": 43,
+   "page_fin": 46,
+   "dessin": "M32 6C19 6 17 22 24 32H40C47 22 45 6 32 6ZM25 24a2 2 0 1 0 4 0a2 2 0 1 0-4 0ZM35 24a2 2 0 1 0 4 0a2 2 0 1 0-4 0Z",
+   "traits": "M25 31C20 38 10 34 8 46M28 32C27 42 18 44 18 56M32 32V58M36 32C37 42 46 44 46 56M39 31C44 38 54 34 56 46",
+   "epaisseur": 4
+  },
+  {
+   "id": "raie",
+   "nom": "Raie",
+   "page": 47,
+   "page_fin": 50,
+   "dessin": "M32 8C40 16 54 24 60 32C50 38 40 42 34 48L32 50L30 48C24 42 14 38 4 32C10 24 24 16 32 8ZM26 20a2 2 0 1 0 4 0a2 2 0 1 0-4 0ZM34 20a2 2 0 1 0 4 0a2 2 0 1 0-4 0Z",
+   "traits": "M32 48C32 54 36 56 34 62",
+   "epaisseur": 3
+  },
+  {
+   "id": "meduse",
+   "nom": "Méduse",
+   "page": 51,
+   "page_fin": 54,
+   "dessin": "M8 30C8 14 20 6 32 6S56 14 56 30C52 34 48 28 44 32C40 35 36 29 32 32C28 35 24 29 20 32C16 35 12 33 8 30Z",
+   "traits": "M16 37C14 44 20 48 16 58M26 37C24 46 30 48 26 60M38 37C36 46 42 48 38 60M48 37C46 44 52 48 48 58",
+   "epaisseur": 3
+  },
+  {
+   "id": "etoile",
+   "nom": "Étoile",
+   "page": 55,
+   "page_fin": 58,
+   "dessin": "M32 6L38.5 24.1L57.7 24.7L42.5 36.4L47.9 54.8L32 44L16.1 54.8L21.5 36.4L6.3 24.7L25.5 24.1Z",
+   "traits": "M32 6L38.5 24.1L57.7 24.7L42.5 36.4L47.9 54.8L32 44L16.1 54.8L21.5 36.4L6.3 24.7L25.5 24.1Z",
+   "epaisseur": 4
+  },
+  {
+   "id": "gorgono",
+   "nom": "Gorgono­céphale",
+   "page": 59,
+   "page_fin": 62,
+   "dessin": "M25 32a7 7 0 1 0 14 0a7 7 0 1 0-14 0Z",
+   "traits": "M32 26V16L26 6M32 16L38 6M38 30L48 25L50 14M48 25L60 26M36 37L44 47L42 58M44 47L56 50M28 37L20 47L8 50M20 47L22 58M26 30L16 25L4 26M16 25L14 14",
+   "epaisseur": 3
+  },
+  {
+   "id": "corail",
+   "nom": "Corail rouge",
+   "page": 63,
+   "page_fin": 66,
+   "dessin": "",
+   "traits": "M32 60V36M32 44L18 32V16M18 28L8 20M32 36L42 24V8M42 26L54 16M32 36L30 14",
+   "epaisseur": 6
+  },
+  {
+   "id": "gorgone",
+   "nom": "Gorgone",
+   "page": 67,
+   "page_fin": 70,
+   "dessin": "",
+   "traits": "M32 60V10M32 50L12 30V18M32 42L20 28V10M32 50L52 30V18M32 42L44 28V10M18 36L8 34M46 36L56 34",
+   "epaisseur": 3.5
+  },
+  {
+   "id": "anemone",
+   "nom": "Anémone",
+   "page": 71,
+   "page_fin": 74,
+   "dessin": "M18 40H46L42 58H22Z",
+   "traits": "M20 40C16 30 22 24 14 14M27 40C24 28 30 22 26 8M37 40C40 28 34 22 38 8M44 40C48 30 42 24 50 14",
+   "epaisseur": 4.5
+  },
+  {
+   "id": "eponge",
+   "nom": "Éponge",
+   "page": 75,
+   "page_fin": 78,
+   "dessin": "M14 56C4 48 8 34 12 28C10 14 24 10 28 20C32 8 48 8 48 22C58 26 60 46 50 56ZM17 33a4 4 0 1 0 8 0a4 4 0 1 0-8 0ZM35 27a4 4 0 1 0 8 0a4 4 0 1 0-8 0ZM29 45a4 4 0 1 0 8 0a4 4 0 1 0-8 0Z"
+  },
+  {
+   "id": "coralli",
+   "nom": "Coralligène",
+   "page": 79,
+   "page_fin": 82,
+   "dessin": "M4 58V36C8 22 18 26 22 16C28 6 40 10 42 20C52 20 60 32 60 58H44C46 44 40 36 32 36S18 44 20 58Z"
+  },
+  {
+   "id": "algues",
+   "nom": "Algues",
+   "page": 83,
+   "page_fin": 86,
+   "dessin": "",
+   "traits": "M20 60C14 48 26 42 20 30C16 22 22 16 20 8M34 60C40 48 28 40 34 28C38 20 32 14 36 6M48 60C44 52 52 44 47 36",
+   "epaisseur": 4.5
+  },
+  {
+   "id": "posidonie",
+   "nom": "Posidonie",
+   "page": 87,
+   "page_fin": 90,
+   "dessin": "M14 60C12 40 8 26 4 16C14 26 18 42 19 60ZM24 60C22 36 22 20 26 6C30 22 30 40 29 60ZM35 60C36 40 42 24 50 10C48 28 42 44 40 60ZM45 60C48 48 54 38 61 32C58 44 52 52 50 60Z"
+  }
+ ]
+}

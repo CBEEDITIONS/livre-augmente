@@ -23,6 +23,8 @@ import urllib.parse
 
 from openpyxl import load_workbook
 
+from vignettes import toutes as fabriquer_vignettes
+
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUTILS = os.path.join(RACINE, "outils")
 FEUILLE = "Photos et videos"
@@ -148,6 +150,51 @@ def assembler(source, videos_presentes, avis):
     return retenues
 
 
+def rencontre_de(photo, passeport):
+    """Rencontre du passeport correspondant a une photo : par son nom de fichier s'il est
+    cite dans passeport.json, sinon par le numero de page (P5IMG2V2 = page 5)."""
+    nom = radical(photo)
+    for r in passeport:
+        if nom in r.get("fichiers", []):
+            return r["id"]
+    m = re.match(r"p(\d+)img", nom)
+    if m:
+        for r in passeport:
+            if r["page"] <= int(m.group(1)) <= r["page_fin"]:
+                return r["id"]
+    return ""
+
+
+def lire_passeport(dossier):
+    chemin = os.path.join(dossier, "passeport.json")
+    if not os.path.exists(chemin):
+        return []
+    with open(chemin, encoding="utf-8") as f:
+        return json.load(f)["rencontres"]
+
+
+def ecrire_livre(dossier, version, url_videos, photos, passeport, vignettes=None):
+    """Ecrit livre.json. Renvoie True si son contenu a change."""
+    liste = []
+    for p in photos:
+        entree = {k: p[k] for k in ("video", "titre", "sous_titre", "lignes")}
+        if passeport:
+            entree["rencontre"] = rencontre_de(p["photo"], passeport)
+        liste.append(entree)
+    donnees = {"version": version, "url_videos": url_videos, "photos": liste}
+    if vignettes:
+        donnees["vignettes"] = vignettes
+    contenu = json.dumps(donnees, ensure_ascii=False, indent=2)
+    chemin = os.path.join(dossier, "livre.json")
+    if os.path.exists(chemin):
+        with open(chemin, encoding="utf-8") as f:
+            if f.read() == contenu:
+                return False
+    with open(chemin, "w", encoding="utf-8") as f:
+        f.write(contenu)
+    return True
+
+
 def empreinte(photos, source, url_videos):
     h = hashlib.sha256()
     h.update(VERSION_FORMAT.encode())
@@ -235,19 +282,27 @@ def main():
 
     dossier = os.path.join(RACINE, "livres", livre)
     os.makedirs(dossier, exist_ok=True)
+    passeport = lire_passeport(dossier)
+    vignettes = {}
+    if passeport:
+        # Deposees ensuite sur l'hebergement (dossier public des videos), pas dans le depot.
+        vignettes = fabriquer_vignettes(source, source.rstrip("/") + ".vignettes", passeport,
+                                        lambda f: rencontre_de(f, passeport), radical, EXT_PHOTOS, avis)
+        for p in photos:
+            if not rencontre_de(p["photo"], passeport):
+                avis.append(f"{p['photo']} : page non reconnue dans le nom, la photo ne donne pas de tampon.")
+        bloc_avis = ("\n\n**A verifier**\n\n" + "\n".join("- " + a for a in avis)) if avis else ""
     fichier_empreinte = os.path.join(dossier, "source.sha256")
     nouvelle = empreinte(photos, source, reglages["url_videos"])
     if os.path.exists(fichier_empreinte) and open(fichier_empreinte).read().strip() == nouvelle:
-        resume(f"### Livre « {livre} » : aucun changement ({len(photos)} photo(s) en ligne)." + bloc_avis)
+        # Photos inchangees : pas de nouveau calcul, mais les tampons du passeport ont pu changer.
+        change = ecrire_livre(dossier, nouvelle[:12], reglages["url_videos"], photos, passeport, vignettes)
+        resume(f"### Livre « {livre} » : " + ("passeport mis a jour" if change else "aucun changement")
+               + f" ({len(photos)} photo(s) en ligne)." + bloc_avis)
         return
 
     compiler([p["photo"] for p in photos], source, os.path.join(dossier, "targets.mind"))
-    with open(os.path.join(dossier, "livre.json"), "w", encoding="utf-8") as f:
-        json.dump({
-            "version": nouvelle[:12],
-            "url_videos": reglages["url_videos"],
-            "photos": [{k: p[k] for k in ("video", "titre", "sous_titre", "lignes")} for p in photos],
-        }, f, ensure_ascii=False, indent=2)
+    ecrire_livre(dossier, nouvelle[:12], reglages["url_videos"], photos, passeport, vignettes)
     with open(fichier_empreinte, "w") as f:
         f.write(nouvelle + "\n")
     resume(f"### Livre « {livre} » : mis a jour, {len(photos)} photo(s)\n\n" + "\n".join(

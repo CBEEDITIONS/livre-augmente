@@ -6,6 +6,7 @@
   <title>Livre augmenté - Cap Bear Editions</title>
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <script src="passeport.js?v=12"></script>
   <style>
     html, body { margin: 0; height: 100%; width: 100%; overflow: hidden; font-family: sans-serif; }
     #contenu { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; }
@@ -55,10 +56,11 @@
       font-size: 11px; color: #fff; background: rgba(0,0,0,0.5); padding: 2px 6px; border-radius: 4px;
     }
   </style>
+  <link rel="stylesheet" href="passeport.css?v=12">
 </head>
 <body>
   <div id="bandeau"></div>
-  <div id="version">version 11</div>
+  <div id="version">version 12</div>
 
   <!-- Affiche tant qu'aucun livre n'a ete identifie par le QR code de couverture -->
   <div id="porte">
@@ -72,6 +74,10 @@
   <div id="panneau">
     <div id="fiche-texte"></div>
     <button id="voir-video" type="button">▶ Voir la vidéo</button>
+    <div id="actions-panneau" hidden>
+      <button id="autre-photo" class="bouton-clair" type="button">Autre photo</button>
+      <button id="panneau-passeport" class="bouton-clair" type="button">Mon passeport</button>
+    </div>
   </div>
 
   <!-- Lecteur video, place hors de #contenu pour ne pas subir les regles de la camera -->
@@ -110,6 +116,8 @@
     window.addEventListener("pageshow", (e) => { if (e.persisted) window.location.reload(); });
 
     let videoOuverte = false;
+    let passeport = null;          // cree si le livre a un fichier passeport.json (voir passeport.js)
+    let rencontreEnVideo = null;   // rencontre de la video en cours, pour l'etoile
     let lienCibleVisible = null; // video de la photo actuellement dans le champ, s'il y en a une
     let indexCibleVisible = null;
     let ficheCibleVisible = null;
@@ -163,8 +171,9 @@
     // --- Lancement de la video : directement dans le lecteur plein ecran ---
     function lecteur() { return document.getElementById("video-lecteur"); }
 
-    function lancerVideo(lien) {
+    function lancerVideo(lien, index) {
       videoOuverte = true;
+      rencontreEnVideo = photosDuLivre[index] ? photosDuLivre[index].rencontre : null;
       document.getElementById("bandeau").style.display = "none";
       try { mettreScannerEnPause(); } catch (e) { console.error(e); }
       const v = lecteur();
@@ -187,6 +196,15 @@
     }
 
     document.getElementById("retour").addEventListener("click", fermerVideo);
+
+    // L'etoile du tampon s'ajoute quand la moitie de la video est passee.
+    lecteur().addEventListener("timeupdate", () => {
+      const v = lecteur();
+      if (passeport && rencontreEnVideo && v.duration && v.currentTime >= v.duration / 2) {
+        passeport.videoVue(rencontreEnVideo);
+        rencontreEnVideo = null;
+      }
+    });
 
     // --- Fiche descriptive : texte simple affiche dans le panneau du bas ---
     function remplirFiche(fiche) {
@@ -229,6 +247,30 @@
       lancerVideo(lien, index);
     });
 
+    document.getElementById("autre-photo").addEventListener("click", () => cacherBouton(0));
+    document.getElementById("panneau-passeport").addEventListener("click", () => passeport.ouvrir());
+
+    let photosDuLivre = [];
+
+    // Affiche le panneau de la photo reconnue, avec son tampon si le livre a un passeport.
+    function montrerPhoto(photo, index) {
+      const resultat = passeport ? passeport.rencontrer(photo.rencontre) : null;
+      if (resultat) passeport.remplirPanneau(document.getElementById("fiche-texte"), resultat, photo);
+      else remplirFiche(ficheCibleVisible);
+      montrerBouton(lienCibleVisible, index);
+    }
+
+    function installerPasseport(definition, codeLivre) {
+      passeport = creerPasseport({
+        cle: "cbe-passeport-" + codeLivre,
+        definition,
+        photos: photosDuLivre,
+        surOuverture: () => { cacherBouton(0); try { mettreScannerEnPause(); } catch (e) { console.error(e); } },
+        surFermeture: () => { oublierPhotos(); try { relancerScanner(); } catch (e) { console.error(e); } }
+      });
+      document.getElementById("actions-panneau").hidden = false;
+    }
+
     function demarrerReconnaissance(livre) {
       document.getElementById("porte").style.display = "none";
 
@@ -263,7 +305,7 @@
             lienCibleVisible = photo.video ? livre.urlVideos + encodeURIComponent(photo.video) : null;
             indexCibleVisible = index;
             ficheCibleVisible = photo.titre ? { nom: photo.titre, latin: photo.sous_titre, lignes: photo.lignes } : null;
-            if (!videoOuverte) { remplirFiche(ficheCibleVisible); montrerBouton(lienCibleVisible, index); }
+            if (!videoOuverte && !(passeport && passeport.estOuvert())) montrerPhoto(photo, index);
           });
 
           el.addEventListener("targetLost", () => {
@@ -273,7 +315,7 @@
             lienCibleVisible = null;
             ficheCibleVisible = null;
             indexCibleVisible = null;
-            cacherBouton(2500); // laisse le temps d'appuyer si la photo sort brievement du champ
+            cacherBouton(passeport ? 8000 : 2500); // laisse le temps de lire et d'appuyer si la photo sort du champ
           });
         });
       }, 0);
@@ -283,9 +325,23 @@
     // ci-dessus doivent exister avant de lancer la reconnaissance.
     if (codeActif) {
       const dossier = LIVRES[codeActif].dossier;
+      // Le passeport est facultatif : s'il manque ou ne se charge pas, le scanner marche sans lui.
+      const chargerPasseport = fetch(dossier + "/passeport.json", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null)).catch(() => null);
       fetch(dossier + "/livre.json", { cache: "no-store" })
         .then((r) => { if (!r.ok) throw new Error("livre.json : " + r.status); return r.json(); })
-        .then((donnees) => {
+        .then((donnees) => chargerPasseport.then((definition) => [donnees, definition]))
+        .then(([donnees, definition]) => {
+          photosDuLivre = donnees.photos || [];
+          if (definition) {
+            const versions = donnees.vignettes || {};
+            definition.rencontres.forEach((r) => {
+              if (!versions[r.id]) { delete r.vignette; return; } // pas de photo : le dessin est affiche
+              const debut = donnees.url_videos + "vignettes/" + r.id;
+              r.vignette = { couleur: debut + "-couleur.jpg?v=" + versions[r.id], gris: debut + "-gris.jpg?v=" + versions[r.id] };
+            });
+            try { installerPasseport(definition, codeActif); } catch (e) { passeport = null; console.error(e); }
+          }
           demarrerReconnaissance({
             mind: dossier + "/targets.mind?v=" + encodeURIComponent(donnees.version || ""),
             urlVideos: donnees.url_videos,
